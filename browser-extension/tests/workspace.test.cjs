@@ -80,7 +80,7 @@ test('a motion click queued behind a new world applies to that new world',async(
 });
 test('locked motion explains Premium before account linking while the control keeps showing actual applied motion',async()=>{
  // Changed with the panel-gaps fix: a locked motion click first explains why, then links only on request.
- const p=await panel({premium:false});await p.click('Subtle (Premium)');
+ const p=await panel({premium:false});await p.click('Subtle, Premium, locked');
  assert.equal(p.messages.filter(m=>m.kind==='open-upgrade').length,0);
  assert.match(p.shadow.querySelector('.upsell').textContent,/Subtle motion is part of Premium/);
  await p.click('Connect account to unlock');
@@ -89,7 +89,11 @@ test('locked motion explains Premium before account linking while the control ke
  assert.equal(p.messages.filter(m=>m.kind==='mutate').length,0);
  assert.equal(p.find('button','Still').getAttribute('aria-pressed'),'true');
  assert.equal(p.state().prefs.motion,false);
- await p.click('Connect for Starship Journey');
+ // Changed with the panel redesign: a locked card uses the same in-panel explanation as motion.
+ await p.click('Starship Journey, Premium, locked');
+ assert.equal(p.messages.filter(m=>m.kind==='open-upgrade').length,1,'no account tab before the explicit button');
+ assert.match(p.shadow.querySelector('.upsell').textContent,/Starship Journey is part of Premium/);
+ await p.click('Connect account to unlock');
  assert.deepEqual({...p.messages.filter(m=>m.kind==='open-upgrade').at(-1).target},{kind:'living',id:'starship',motion:'still'});
 });
 test('display status follows layout changes automatically and checks stop outside the visible gallery',async()=>{
@@ -126,7 +130,7 @@ test('hidden paused diagnostics never claim the selected scene is visible',async
 test('effective-pref expiry redraws the panel but export retains the saved Premium selection',async()=>{
  const selected=C.selectExperience({}, {kind:'living',id:'starship',motion:'playful'});
  const p=await panel({prefs:selected});await p.expire();
- assert.equal(p.find('button','Connect for Starship Journey').getAttribute('aria-pressed'),'false');
+ assert.equal(p.find('button','Starship Journey, Premium, locked').getAttribute('aria-pressed'),'false');
  assert.equal(p.find('button','Still').getAttribute('aria-pressed'),'true');
  await p.click('About');await p.click('Export appearance JSON');
  const exported=JSON.parse(await p.blobs.at(-1).text());

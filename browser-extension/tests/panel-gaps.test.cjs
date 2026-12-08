@@ -55,11 +55,12 @@ async function panel({state:initial={},premium=false,activeTab={id:7,url:'https:
 test('1: Subtle and Playful are visibly locked for Free and explain Premium before any account tab opens',async()=>{
  const p=await panel();
  for(const label of ['Subtle','Playful']){
-  const choice=p.find('button',label+' (Premium)');assert.ok(choice,label+' is marked as Premium');
+  // Changed with the panel redesign: one lock pattern, named like locked cards.
+  const choice=p.find('button',label+', Premium, locked');assert.ok(choice,label+' is marked as Premium');
   assert.equal(choice.querySelector('.lockBadge')?.textContent,'Premium');
  }
  assert.equal(p.find('button','Still').querySelector('.lockBadge'),null);
- await p.click('button','Playful (Premium)');
+ await p.click('button','Playful, Premium, locked');
  assert.equal(p.upgrades().length,0,'no silent redirect');
  assert.equal(p.messages.filter(m=>m.kind==='mutate').length,0);
  const upsell=p.shadow.querySelector('.upsell');assert.equal(upsell.hidden,false);
@@ -72,26 +73,27 @@ test('1: entitled users see no motion locks',async()=>{
  const p=await panel({premium:true});
  assert.ok(p.find('button','Subtle'));assert.equal(p.shadow.querySelector('.motionOptions .lockBadge'),null);
 });
-test('2: applying a saved workspace with Plus settings names them and offers an upgrade action instead of redirecting',async()=>{
+test('2: applying a saved workspace with Premium settings names them and offers an upgrade action instead of redirecting',async()=>{
  const living=C.selectExperience({}, {kind:'living',id:'tokyo',motion:'playful'});
  const p=await panel({state:{presets:[{id:'w',name:'Night desk',prefs:living}]}});
  await p.click('button','Read');await p.click('button','Apply');
  assert.equal(p.upgrades().length,0);
  const text=p.shadow.querySelector('.upsell').textContent;
- assert.match(text,/saved workspace “Night desk” contains Premium \(Plus\) settings/);
+ // Changed with the panel redesign: user-facing copy says Premium only, never Plus.
+ assert.match(text,/saved workspace “Night desk” contains Premium settings/);assert.doesNotMatch(text,/\bPlus\b/);
  assert.match(text,/Rainy Tokyo Loft/);assert.match(text,/Playful motion/);
  assert.match(p.shadow.querySelector('.status').textContent,/Premium required/);
  await p.click('button','Connect account to unlock');
  assert.equal(p.upgrades().length,1);assert.equal(p.upgrades()[0].target.livingWorld,'tokyo');
  assert.equal(P.experience(p.state().prefs).kind,'theme','local appearance unchanged');
 });
-test('2: importing an appearance with Plus settings shows a status message with an upgrade action',async()=>{
+test('2: importing an appearance with Premium settings shows a status message with an upgrade action',async()=>{
  const p=await panel();await p.click('button','About');
  const input=p.find('input','Import appearance JSON');
  input.files=[{size:200,text:async()=>JSON.stringify({format:'chatdrobe-appearance',version:1,prefs:{theme:'starlit'}})}];
  await input.dispatch('change');await p.settle();
  assert.equal(p.upgrades().length,0);
- assert.match(p.shadow.querySelector('.upsell').textContent,/This appearance file contains Premium \(Plus\) settings: Starlit Cat theme/);
+ assert.match(p.shadow.querySelector('.upsell').textContent,/This appearance file contains Premium settings: Starlit Cat theme/);
  assert.ok(p.find('button','Connect account to unlock'));
  await p.click('button','Not now');assert.equal(p.shadow.querySelector('.upsell').hidden,true);
 });
