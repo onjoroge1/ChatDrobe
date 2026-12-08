@@ -22,7 +22,7 @@
   if(DEMO){try{demoStorage=window.localStorage;demoStorage.getItem('mooddock-demo');}catch{demoStorage=null;}}
   const originalVars=new Map();
   const varNames=['--md-width','--md-font','--md-font-size','--md-line-height','--md-accent','--md-link'];
-  const attrs=['data-md-enabled','data-md-theme','data-md-focus','data-md-motion','data-md-decoration','data-md-bubbles'];
+  const attrs=['data-md-enabled','data-md-theme','data-md-focus','data-md-motion','data-md-decoration','data-md-bubbles','data-md-sidebar'];
   for(const k of varNames)originalVars.set(k,{v:document.documentElement.style.getPropertyValue(k),p:document.documentElement.style.getPropertyPriority(k)});
   function el(tag,attr={},...children){
     const node=document.createElement(tag);
@@ -244,7 +244,7 @@
     if(!p.enabled){attrs.forEach(a=>html.removeAttribute(a));}
     else{
       html.setAttribute('data-md-enabled','true');html.setAttribute('data-md-theme',t.id);
-      html.setAttribute('data-md-focus',String(p.focus));html.setAttribute('data-md-motion',String(p.motion));html.setAttribute('data-md-decoration',String(p.decoration));html.setAttribute('data-md-bubbles',String(p.bubbles));
+      html.setAttribute('data-md-focus',String(p.focus));html.setAttribute('data-md-motion',String(p.motion));html.setAttribute('data-md-decoration',String(p.decoration));html.setAttribute('data-md-bubbles',String(p.bubbles));html.setAttribute('data-md-sidebar',String(p.sidebar));
       html.style.setProperty('--md-width',`${p.width}px`);html.style.setProperty('--md-font',C.FONTS[p.font]);html.style.setProperty('--md-font-size',`${p.fontSize}px`);html.style.setProperty('--md-line-height',String(p.lineHeight));
       // Keep readable link color even when the chosen custom accent is too faint.
       if(p.accent){html.style.setProperty('--md-accent',p.accent);html.style.setProperty('--md-link',C.contrast(p.accent,t.bg)>=4.5?p.accent:t.accent);}
@@ -343,7 +343,7 @@
     body.append(button('Match ChatGPT light / dark',()=>settings({mode:'chatgpt'},true),'primary'));
     body.append(el('p',{class:'readingNote'},'The input bar is centered in the conversation column, with a separate surface and visible focus ring. The original ChatGPT warning remains visible in the native footer.'));
     body.append(field('Reading font',font),rangeControl('Text size','fontSize',13,24,1,' px'),rangeControl('Line spacing','lineHeight',1.3,2.2,.05,'×'),rangeControl('Conversation width','width',600,1400,25,' px'));
-    body.append(switchControl('Focus mode','focus','Hide the history sidebar. Turn off to restore it.'),switchControl('Conversation bubbles','bubbles'),switchControl('Ambient decorations','decoration'),button('Choose world & motion',()=>changeTab('worlds')));
+    body.append(switchControl('Focus mode','focus','Hide the history sidebar. Turn off to restore it.'),switchControl('Conversation bubbles','bubbles'),switchControl('Styled sidebar','sidebar'),switchControl('Ambient decorations','decoration'),button('Choose world & motion',()=>changeTab('worlds')));
     body.append(el('hr',{class:'rule'}));
     const name=el('input',{type:'text',maxlength:60,placeholder:'e.g. My writing desk','aria-label':'Workspace name'});
     body.append(field('Save this workspace',name),button('Save workspace',async()=>{if(await mutate({type:'preset-add',id:uid(),name:name.value},true))info('Workspace saved locally.');},'primary'));

@@ -12,6 +12,15 @@ html[data-md-enabled="true"]{
 }
 html[data-md-enabled="true"] :is(body,main){background-color:var(--md-bg)!important;color:var(--md-text)!important;}
 html[data-md-enabled="true"] :is(#stage-slideover-sidebar,#stage-sidebar-tiny-bar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]){background:var(--md-panel)!important;color:var(--md-text)!important;}
+/* Styled sidebar (toggle: Read > Styled sidebar). Restyles rows and section labels only; never hides, moves or reorders ChatGPT's items.
+   Anchors: the sidebar containers above, plus generic links, headings and aria-current inside them. */
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]){--md-side-hover:color-mix(in srgb,var(--md-accent) 10%,var(--md-panel));--md-side-active:color-mix(in srgb,var(--md-accent) 20%,var(--md-panel));}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a[href]{border-radius:10px!important;transition:background-color .15s ease,box-shadow .15s ease!important;}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a[href]:is(:hover,:focus-visible){background-color:var(--md-side-hover)!important;}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a[href]:focus-visible{outline:2px solid var(--md-link)!important;outline-offset:-2px!important;}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a[href] svg{color:var(--md-link)!important;}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a:is([aria-current="page"],[data-active]:not([data-active="false"])){background-color:var(--md-side-active)!important;box-shadow:inset 3px 0 0 var(--md-accent)!important;font-weight:600!important;}
+html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) :is(h2,h3,[role="heading"]){color:var(--md-link)!important;font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;border-top:1px solid var(--md-line)!important;padding-top:10px!important;margin-top:8px!important;}
 html[data-md-enabled="true"] :is([data-message-author-role],#prompt-textarea){font-family:var(--md-font,system-ui)!important;font-size:var(--md-font-size,16px)!important;line-height:var(--md-line-height,1.65)!important;color:var(--md-text)!important;}
 html[data-md-enabled="true"] [data-message-author-role] .markdown{
  --tw-prose-body:var(--md-text)!important;--tw-prose-headings:var(--md-text)!important;--tw-prose-bold:var(--md-text)!important;--tw-prose-links:var(--md-link)!important;--tw-prose-code:var(--md-text)!important;--tw-prose-pre-code:var(--md-text)!important;--tw-prose-pre-bg:var(--md-panel)!important;
@@ -100,7 +109,7 @@ html[data-md-enabled="true"][data-md-motion="true"] #chatdrobe-scene{animation:c
 html[data-md-visible="false"] #chatdrobe-scene{animation-play-state:paused!important;}
 html[data-md-idle-running="true"] #chatdrobe-scene{visibility:hidden;}
 @keyframes cd-float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){#chatdrobe-scene{animation:none!important;}#chatdrobe-idle{display:none!important;}}
+@media(prefers-reduced-motion:reduce){#chatdrobe-scene{animation:none!important;}#chatdrobe-idle{display:none!important;}html[data-md-enabled="true"][data-md-sidebar="true"] :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]) a[href]{transition:none!important;}}
 @media(max-width:1100px){#chatdrobe-scene{display:none!important;}}
 @media print{#chatdrobe-scene,#chatdrobe-idle{display:none!important;}::highlight(chatdrobe-idle-bite){color:inherit!important;}}
 html[data-md-enabled="true"] ::highlight(chatdrobe-idle-bite){color:transparent;text-shadow:none;background-color:transparent;}
