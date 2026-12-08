@@ -50,7 +50,7 @@ async function panel({prefs={},premium=true,diagnostics}={}){
 
 test('one gallery switches a moving Living World to a theme and acknowledges the page',async()=>{
  const p=await panel({prefs:C.selectExperience({}, {kind:'living',id:'train',motion:'playful'})});
- assert.equal(p.shadow.querySelectorAll('.world').length,19);
+ assert.equal(p.shadow.querySelectorAll('.world').length,23);
  assert.equal(p.find('button','Playful').getAttribute('aria-pressed'),'true');
  await p.click('Select Rally Garage');
  assert.deepEqual(P.experience(p.state().prefs),{kind:'theme',id:'rally',motion:'playful'});
@@ -78,14 +78,22 @@ test('a motion click queued behind a new world applies to that new world',async(
  const mutations=p.messages.filter(m=>m.kind==='mutate');assert.equal(mutations.length,2);
  assert.deepEqual({...mutations[1].action.value},{kind:'living',id:'train',motion:'subtle'});
 });
-test('locked motion requests account linking immediately while the control keeps showing actual applied motion',async()=>{
- const p=await panel({premium:false});await p.click('Subtle');
+test('locked motion explains Premium before account linking while the control keeps showing actual applied motion',async()=>{
+ // Changed with the panel-gaps fix: a locked motion click first explains why, then links only on request.
+ const p=await panel({premium:false});await p.click('Subtle, Premium, locked');
+ assert.equal(p.messages.filter(m=>m.kind==='open-upgrade').length,0);
+ assert.match(p.shadow.querySelector('.upsell').textContent,/Subtle motion is part of Premium/);
+ await p.click('Connect account to unlock');
  const pending=p.messages.filter(m=>m.kind==='open-upgrade').at(-1);
  assert.deepEqual({...pending.target},{kind:'theme',id:'mooncat',motion:'subtle'});
  assert.equal(p.messages.filter(m=>m.kind==='mutate').length,0);
  assert.equal(p.find('button','Still').getAttribute('aria-pressed'),'true');
  assert.equal(p.state().prefs.motion,false);
- await p.click('Connect for Starship Journey');
+ // Changed with the panel redesign: a locked card uses the same in-panel explanation as motion.
+ await p.click('Starship Journey, Premium, locked');
+ assert.equal(p.messages.filter(m=>m.kind==='open-upgrade').length,1,'no account tab before the explicit button');
+ assert.match(p.shadow.querySelector('.upsell').textContent,/Starship Journey is part of Premium/);
+ await p.click('Connect account to unlock');
  assert.deepEqual({...p.messages.filter(m=>m.kind==='open-upgrade').at(-1).target},{kind:'living',id:'starship',motion:'still'});
 });
 test('display status follows layout changes automatically and checks stop outside the visible gallery',async()=>{
@@ -122,7 +130,7 @@ test('hidden paused diagnostics never claim the selected scene is visible',async
 test('effective-pref expiry redraws the panel but export retains the saved Premium selection',async()=>{
  const selected=C.selectExperience({}, {kind:'living',id:'starship',motion:'playful'});
  const p=await panel({prefs:selected});await p.expire();
- assert.equal(p.find('button','Connect for Starship Journey').getAttribute('aria-pressed'),'false');
+ assert.equal(p.find('button','Starship Journey, Premium, locked').getAttribute('aria-pressed'),'false');
  assert.equal(p.find('button','Still').getAttribute('aria-pressed'),'true');
  await p.click('About');await p.click('Export appearance JSON');
  const exported=JSON.parse(await p.blobs.at(-1).text());

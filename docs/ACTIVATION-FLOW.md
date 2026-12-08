@@ -6,6 +6,8 @@ The user successfully approved an installation, then saw ACCESS_SIGNING_NOT_READ
 ## Server changes
 A shared P-256 loader supports complete PEM, CRLF/literal-newline PEM, enclosing quotes and base64 PKCS#8 using the same existing variable. It does not generate a replacement key, infer keys from owner credentials or accept public/Stripe keys. Billing and complimentary admin use the same parser. Invalid keys remain fail-closed.
 
+`/api/extension` CORS uses the same `BILLING_EXTENSION_IDS` allowlist as `/api/billing`: only `chrome-extension://<id>` origins listed there are accepted, and `start` rejects an unlisted `extensionId`. If the variable is empty, every extension origin is rejected, so set it to the tester extension ID(s) (comma-separated, 32 letters a–p) before pairing, even while billing is off.
+
 GET /api/extension?action=health reports only configured/ready/status and public key fingerprints. It does not access the database, provider, owner session, private material or user records. The expected release key ID is 665a83c1cc892eab, already pinned in v0.6.0–v0.6.2. Validity and compatibility are separate: a valid different key is explicitly key_mismatch. Runtime bundles include the new server-only module; no private material is copied to static files.
 
 No environment write is performed by this PR. If the deployed variable is missing, the operator must put the existing matching private key in Vercel Production and redeploy. The key supplied earlier in this conversation was locally confirmed to match the extension's public fingerprint; it is not included in this public repository. Do not paste private values into issues or chat.

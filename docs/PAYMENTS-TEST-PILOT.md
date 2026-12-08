@@ -50,7 +50,7 @@ Leases last at most 10 minutes and never beyond the verified paid period. The la
 2. Generate P-256 signing keys with `node server/keygen.mjs /private/path/outside-repo`. Place the private PEM only in server secret settings; keep the public JSON for the extension build. The utility refuses to overwrite existing key files and does not print secrets.
 3. Set `BILLING_MODE=test`, `BILLING_ORIGIN` to the actual HTTPS host, `BILLING_DATABASE_URL`, `STRIPE_SECRET_KEY=sk_test_...`, `STRIPE_WEBHOOK_SECRET=whsec_...`, `STRIPE_PLUS_PRICE_ID`, `BILLING_SIGNING_PRIVATE_KEY`, and `BILLING_EXTENSION_IDS` in the test deployment environment. Never paste secret values into GitHub issues, public files or screenshots.
 4. Create the annual USD 29 Price in Stripe test mode. Configure a test customer portal with cancellation/payment-method management; no plan swaps are supported yet.
-5. Register `/api/billing?action=webhook` with the pinned API version and events listed in `billing-service.mjs`. Configure webhook delivery access without disabling an entire project's protection. Do not share a protection bypass token in the repository or extension.
+5. Register `/api/billing?action=webhook` with the pinned API version and every event in `SUPPORTED_EVENTS` in `billing-service.mjs` (including the async checkout success/failure events). Configure webhook delivery access without disabling an entire project's protection. Do not share a protection bypass token in the repository or extension.
 6. Verify hosted health, raw-body signatures, no-cache headers, real test Checkout and portal behavior. No Stripe account integration has been run by the local mock tests.
 
 ### Vercel root matters again

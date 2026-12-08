@@ -4,6 +4,10 @@ import {loadSigningKey} from './signing-key.mjs';
 export class BillingError extends Error {constructor(code,message,status=400){super(message);this.code=code;this.status=status;}}
 export const API_VERSION='2025-02-24.acacia',ISSUER='chatdrobe-billing-test',AUDIENCE='chatdrobe-extension',LEASE_SECONDS=600;
 export const clock=()=>Math.floor(Date.now()/1000),hash=value=>createHash('sha256').update(value).digest('hex');
+/** Raw comma-separated BILLING_EXTENSION_IDS entries (validated by callers). */
+export function extensionIdList(env=process.env){return (env.BILLING_EXTENSION_IDS||'').split(',').filter(Boolean);}
+/** Fail-closed allowlist shared by billing and extension-linking CORS: only well-formed Chrome extension IDs. */
+export function extensionAllowlist(env=process.env){return extensionIdList(env).filter(id=>/^[a-p]{32}$/.test(id));}
 export function configuration(env=process.env,{website=false}={}){
  if(!env.BILLING_MODE||env.BILLING_MODE==='off')return {enabled:false};
  if(env.BILLING_MODE!=='test')throw new BillingError('TEST_ONLY','This release supports test billing only.',503);
@@ -12,7 +16,7 @@ export function configuration(env=process.env,{website=false}={}){
  if(!/^price_[a-zA-Z0-9]+$/.test(env.STRIPE_PLUS_PRICE_ID||''))throw new BillingError('CONFIGURATION','A test recurring Price ID is required.',503);
  let origin,privateKey,databaseUrl;
  try{const u=new URL(env.BILLING_ORIGIN),local=!env.VERCEL&&env.BILLING_ALLOW_LOCALHOST==='true'&&['localhost','127.0.0.1'].includes(u.hostname);if((u.protocol!=='https:'&&!(local&&u.protocol==='http:'))||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error();origin=u.origin;privateKey=loadSigningKey(env).privateKey;databaseUrl=resolveDatabaseUrl(env);}catch{throw new BillingError('CONFIGURATION','Billing origin, database or P-256 signing key is not configured correctly.',503);}
- const extensionIds=(env.BILLING_EXTENSION_IDS||'').split(',').filter(Boolean);
+ const extensionIds=extensionIdList(env);
  if((!website&&!extensionIds.length)||extensionIds.some(id=>!/^[a-p]{32}$/.test(id)))throw new BillingError('CONFIGURATION','Allowlist the test extension ID before enabling extension billing.',503);
  const publicJwk=createPublicKey(privateKey).export({format:'jwk'});
  return {enabled:true,mode:'test',origin,privateKey,publicJwk,keyId:hash(JSON.stringify(publicJwk)).slice(0,16),stripeSecret:env.STRIPE_SECRET_KEY,webhookSecret:env.STRIPE_WEBHOOK_SECRET,priceId:env.STRIPE_PLUS_PRICE_ID,databaseUrl,extensionIds,expectedAmount:2900,expectedCurrency:'usd'};

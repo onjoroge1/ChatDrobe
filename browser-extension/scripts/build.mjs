@@ -26,7 +26,11 @@ if(manifest.version!==version||JSON.stringify(manifest.optional_host_permissions
 const themes=JSON.parse(fs.readFileSync(path.join(E,'themes.json')));
 const variants=JSON.parse(fs.readFileSync(path.join(E,'palettes.json')));
 const prefsFile=path.join(E,'prefs.js'),coreFile=path.join(E,'core.js');
-fs.writeFileSync(prefsFile,fs.readFileSync(prefsFile,'utf8').replace(/const THEMES=.*?;\n/,`const THEMES=${JSON.stringify(themes.map(t=>({id:t.id,dark:t.dark,variants:variants[t.id]})))};\n`));
+// Packed so the eager content script stays under its 20 kB budget: one 48-hex-digit string per variant, expanded on load.
+const KEYS=['bg','surface','panel','text','muted','accent','soft','line'];
+for(const t of themes)for(const scheme of ['light','dark']){const v=variants[t.id]?.[scheme];if(!v||Object.keys(v).join()!==KEYS.join()||!KEYS.every(k=>/^#[0-9a-f]{6}$/.test(v[k])))throw new Error(`Palette ${t.id}/${scheme} must list ${KEYS.join(',')} as lowercase #rrggbb.`);}
+const packed=themes.map(t=>[t.id,t.dark?1:0,...['light','dark'].map(s=>KEYS.map(k=>variants[t.id][s][k].slice(1)).join(''))]);
+fs.writeFileSync(prefsFile,fs.readFileSync(prefsFile,'utf8').replace(/const THEMES=.*?;\n/,`const THEMES=${JSON.stringify(packed)}.map(([id,dark,l,d])=>{const v=s=>Object.fromEntries(${JSON.stringify(KEYS)}.map((k,i)=>[k,'#'+s.slice(i*6,i*6+6)]));return {id,dark:!!dark,variants:{light:v(l),dark:v(d)}};});\n`));
 fs.writeFileSync(coreFile,fs.readFileSync(coreFile,'utf8').replace(/  const THEMES = [^\n]+;/,`  const THEMES = ${JSON.stringify(themes)};`));
 const P=createRequire(import.meta.url)(prefsFile);
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -53,7 +57,7 @@ for(const t of themes){
     if(['bg','surface','panel','soft'].every(k=>P.contrast(link,palette[k])>=4.5))break;
    }
   }
-  css+=`html[data-md-theme="${t.id}"][data-md-scheme="${scheme}"]{${Object.entries(palette).map(([k,v])=>`--md-${k}:${v}`).join(';')};${['rally','bridge','observatory'].includes(t.id)?`--md-art:url("data:image/svg+xml,${encodeURIComponent(String(modeArt))}");`:''}--md-link:${link};--md-button-ink:${P.ink(palette.accent)};--md-color-scheme:${scheme};--md-pattern:${pattern};--md-pattern-size:${patternSize};}\n`;
+  css+=`html[data-md-theme="${t.id}"][data-md-scheme="${scheme}"]{${Object.entries(palette).map(([k,v])=>`--md-${k}:${v}`).join(';')};${['rally','bridge','observatory','graphite','sepia','oled','synthwave'].includes(t.id)?`--md-art:url("data:image/svg+xml,${encodeURIComponent(String(modeArt))}");`:''}--md-link:${link};--md-button-ink:${P.ink(palette.accent)};--md-color-scheme:${scheme};--md-pattern:${pattern};--md-pattern-size:${patternSize};}\n`;
  }
 }
 fs.writeFileSync(path.join(E,'themes.css'),css);

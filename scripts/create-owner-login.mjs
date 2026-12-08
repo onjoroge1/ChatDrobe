@@ -8,5 +8,5 @@ if(fs.lstatSync(folder).isSymbolicLink())throw new Error('Use a private real dir
 const password=randomBytes(24).toString('base64url'),encoded=await makeOwnerHash(password);
 for(const file of ['vercel-owner.env','owner-login.txt'])if(fs.existsSync(path.join(folder,file)))throw new Error('Files already exist; no credentials replaced.');
 fs.writeFileSync(path.join(folder,'vercel-owner.env'),`ADMIN_EMAIL=kim.njo@gmail.com\nADMIN_PASSWORD_HASH=${encoded}\n`,{mode:0o600,flag:'wx'});
-fs.writeFileSync(path.join(folder,'owner-login.txt'),`Owner email: kim.njo@gmail.com\nOwner password: ${password}\n\nSave in your password manager. Put only the hash from vercel-owner.env in Vercel. Never put either file in GitHub. This login grants administration, not Plus.\n`,{mode:0o600,flag:'wx'});
+fs.writeFileSync(path.join(folder,'owner-login.txt'),`Owner email: kim.njo@gmail.com\nOwner password: ${password}\n\nSave in your password manager. Put only the hash from vercel-owner.env in Vercel. Never put either file in GitHub. This login grants administration, not Premium.\n`,{mode:0o600,flag:'wx'});
 console.log('Created vercel-owner.env and owner-login.txt in the requested private folder. No credentials printed.');

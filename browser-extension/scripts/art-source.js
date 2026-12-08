@@ -48,6 +48,31 @@
       svg.append(n('circle',{cx:153,cy:63,r:11,fill:'#5b86b0',stroke:theme.surface,'stroke-width':2}),n('circle',{cx:51,cy:126,r:6,fill:'#a181bc'}),n('circle',{cx:63,cy:62,r:4,fill:a}));
       svg.append(n('path',{d:'M101 137 V154 M82 157 H120 M36 159 H62 M139 159 H164',stroke:a,'stroke-width':3,'stroke-linecap':'round'}));
       svg.append(n('path',{d:'M29 38 H46 M37 30 V47 M150 35 H168',stroke:theme.line,'stroke-width':2}));
+    }else if(theme.motif==='sun'){
+      // Striped retro sun sinking behind a perspective grid horizon.
+      const bg=theme.bg;
+      svg.append(n('circle',{cx:100,cy:96,r:50,fill:a}));
+      for(const [y,h] of [[104,4],[116,6],[128,8]])svg.append(n('rect',{x:46,y,width:108,height:h,fill:bg}));
+      svg.append(n('path',{d:'M24 140 H176',stroke:b,'stroke-width':4,'stroke-linecap':'round'}));
+      svg.append(n('path',{d:'M100 140 L100 190 M100 140 L58 190 M100 140 L142 190 M100 140 L22 184 M100 140 L178 184 M44 156 H156 M30 172 H170',stroke:b,'stroke-width':2.5,'stroke-linecap':'round',opacity:.85}));
+    }else if(theme.motif==='book'){
+      // An open book with a ribbon marker: a reading room, not a library brand.
+      svg.append(n('path',{d:'M100 72 Q70 58 38 66 V150 Q70 142 100 156 Z M100 72 Q130 58 162 66 V150 Q130 142 100 156 Z',fill:theme.surface,stroke:stroke,'stroke-width':3,'stroke-linejoin':'round'}));
+      svg.append(n('path',{d:'M50 84 Q70 80 88 86 M50 100 Q70 96 88 102 M50 116 Q70 112 88 118 M112 86 Q130 80 150 84 M112 102 Q130 96 150 100 M112 118 Q130 112 150 116',stroke:theme.muted,'stroke-width':2.5,'stroke-linecap':'round',opacity:.7}));
+      svg.append(n('path',{d:'M128 62 V100 L135 93 L142 100 V60',fill:a,stroke:stroke,'stroke-width':2,'stroke-linejoin':'round'}));
+      svg.append(n('path',{d:'M58 172 H142',stroke:b,'stroke-width':7,'stroke-linecap':'round'}));
+    }else if(theme.motif==='pencil'){
+      // A pencil over a ruler, drawn in the theme's neutral tones.
+      svg.append(n('path',{d:'M40 176 H166',stroke:b,'stroke-width':12,'stroke-linecap':'round'}));
+      svg.append(n('path',{d:'M52 176 V168 M72 176 V171 M92 176 V168 M112 176 V171 M132 176 V168 M152 176 V171',stroke:theme.surface,'stroke-width':2.5,'stroke-linecap':'round'}));
+      svg.append(n('path',{d:'M60 144 L136 68 L154 86 L78 162 Z',fill:a,stroke:stroke,'stroke-width':3,'stroke-linejoin':'round'}));
+      svg.append(n('path',{d:'M60 144 L78 162 L50 168 Z',fill:theme.surface,stroke:stroke,'stroke-width':3,'stroke-linejoin':'round'}));
+      svg.append(n('path',{d:'M136 68 L146 58 L164 76 L154 86 Z',fill:b,stroke:stroke,'stroke-width':3,'stroke-linejoin':'round'}));
+    }else if(theme.motif==='moon'){
+      // A crescent moon with a few sparks: built for true-black screens.
+      svg.append(n('path',{d:'M126 46 A56 56 0 1 0 160 138 A46 46 0 1 1 126 46 Z',fill:b,stroke:stroke,'stroke-width':2.5,'stroke-linejoin':'round'}));
+      svg.append(n('path',{d:'M58 52 L62 64 L74 68 L62 72 L58 84 L54 72 L42 68 L54 64 Z',fill:a}));
+      svg.append(n('circle',{cx:156,cy:58,r:4,fill:a}),n('circle',{cx:44,cy:150,r:3,fill:a}),n('circle',{cx:170,cy:168,r:2.5,fill:b}));
     }else if(theme.motif==='leaf'){
       svg.append(n('path',{d:'M101 168 V65',stroke:a,'stroke-width':5,'stroke-linecap':'round'}));
       svg.append(n('path',{d:'M98 137 Q43 139 43 98 Q87 93 99 137 M105 108 Q159 116 164 69 Q115 65 105 108 M99 82 Q64 75 73 39 Q109 45 99 82',fill:a,stroke:stroke,'stroke-width':2}));

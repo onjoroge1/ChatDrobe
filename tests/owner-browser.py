@@ -74,7 +74,7 @@ try:
         expect(page.get_by_text('No extensions linked yet.',exact=True)).to_be_visible()
         # Verified subscribers do not receive an upsell either; demoted/unpaid users do.
         state['role']='user';state['plan']='test_plus';page.reload()
-        expect(page.locator('[data-account-plan]')).to_have_text('Test Plus — no live charge')
+        expect(page.locator('[data-account-plan]')).to_have_text('Test Premium — no live charge')
         expect(page.locator('[data-account-checkout]')).to_be_hidden()
         state['plan']='free';page.reload()
         expect(page.locator('[data-account-plan]')).to_have_text('Free')

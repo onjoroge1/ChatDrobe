@@ -65,3 +65,14 @@ test('only GET collection discovery is allowed; the app cannot create/edit porta
  for(const method of ['POST','PATCH','PUT','DELETE'])await assert.rejects(stripe('/billing_portal/configurations',{method}),{code:'PROVIDER_PATH'});
  await assert.rejects(stripe('/billing_portal/configurations/../customers'),{code:'PROVIDER_PATH'});
 });
+test('required webhook events match exactly the events the billing service handles, including async checkout outcomes',async()=>{
+ const {SUPPORTED_EVENTS}=await import('../billing-service.mjs');
+ assert.deepEqual([...REQUIRED_EVENTS].sort(),[...SUPPORTED_EVENTS].sort());
+ for(const e of ['checkout.session.async_payment_succeeded','checkout.session.async_payment_failed'])assert.ok(REQUIRED_EVENTS.includes(e),e);
+});
+test('activation rejects a webhook endpoint that omits the async checkout events',async()=>{
+ const t=fixture();
+ t.provider.data.set('/webhook_endpoints/we_fixture',{id:'we_fixture',livemode:false,status:'enabled',url:t.web.origin+'/api/billing?action=webhook',api_version:API_VERSION,enabled_events:REQUIRED_EVENTS.filter(e=>!e.startsWith('checkout.session.async_payment_'))});
+ await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PROVIDER_SETUP_REQUIRED'});
+ assert.equal(t.writes.length,0);
+});

@@ -5,7 +5,7 @@ const ids=['tokyo','starship','train'];
 test('three Living environments remain distinct from static theme IDs and downloads',()=>{
  assert.deepEqual(livingCollection.map(x=>x.id),ids);
  const themes=JSON.parse(fs.readFileSync('src/themes.json'));
- assert.equal(themes.length,15);for(const id of ids){assert.ok(!themes.some(t=>t.id===id));assert.ok(!fs.existsSync(`dist/downloads/appearances/${id}.json`));}
+ assert.equal(themes.length,19);for(const id of ids){assert.ok(!themes.some(t=>t.id===id));assert.ok(!fs.existsSync(`dist/downloads/appearances/${id}.json`));}
 });
 test('homepage leads with Living Worlds while preserving the static theme preview',()=>{
  const h=get('/');assert.ok(h.indexOf('LIVING WORLDS FOR CHATGPT')<h.indexOf('THE STATIC WARDROBE'));
@@ -14,7 +14,7 @@ test('homepage leads with Living Worlds while preserving the static theme previe
 });
 test('catalog, Plus, features and pricing all name the delivered environments',()=>{
  for(const path of ['/themes/','/premium/','/features/','/pricing/','/living-worlds/'])for(const w of livingCollection)assert.ok(get(path).includes(w.name),path+':'+w.id);
- const catalog=get('/themes/');assert.equal((catalog.match(/class="world-card"/g)||[]).length,15);assert.match(catalog,/Static themes/);
+ const catalog=get('/themes/');assert.equal((catalog.match(/class="world-card"/g)||[]).length,19);assert.match(catalog,/Static themes/);
 });
 test('every illustrated card has a working anchor and every SVG ID is unique per page',()=>{
  const target=get('/living-worlds/');for(const id of ids)assert.ok(target.includes(`id="${id}"`));

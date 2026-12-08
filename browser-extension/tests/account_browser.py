@@ -17,7 +17,7 @@ with sync_playwright() as p:
  page.evaluate("linked=true;window.dispatchEvent(new Event('focus'))")
  expect(page.locator('#email')).to_have_text('member@example.test');expect(page.locator('#plan')).to_have_text('Free')
  page.get_by_role('button',name='View account / test checkout').click();assert page.evaluate("calls.includes('billing-website')")
- page.evaluate('plus=true');page.get_by_role('button',name='Refresh access').click();expect(page.locator('#plan')).to_contain_text('Test Plus');expect(page.locator('#website')).to_be_hidden();expect(page.locator('#continue')).to_be_visible()
+ page.evaluate('plus=true');page.get_by_role('button',name='Refresh access').click();expect(page.locator('#plan')).to_contain_text('Test Premium');expect(page.locator('#website')).to_be_hidden();expect(page.locator('#continue')).to_be_visible()
  page.evaluate("admin=true;window.dispatchEvent(new Event('focus'))");expect(page.locator('#plan')).to_have_text('Admin Premium — complimentary');expect(page.locator('#status')).to_contain_text('Premium is ready');expect(page.locator('#remembered')).to_contain_text('30 days');expect(page.locator('#website')).to_be_hidden()
  for width in [360,390,768,1200]:
   page.set_viewport_size({'width':width,'height':950});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
