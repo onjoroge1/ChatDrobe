@@ -184,7 +184,7 @@ html[data-md-enabled="true"] [data-message-author-role] .markdown h3{color:var(-
 html[data-md-enabled="true"] [data-message-author-role] .markdown li::marker{color:var(--md-link);}
 html[data-md-enabled="true"] [data-message-author-role] code:not(pre code){font-weight:550;}
 /* Composer: accent halo on focus. A transparent outline keeps a visible ring in forced-colours mode. */
-html[data-md-enabled="true"] form:has(#prompt-textarea){transition:box-shadow .18s ease,border-color .18s ease;}
+/* No transition on the composer: Living Worlds pause while composer geometry nodes animate (engine.mjs nativeLayoutMoving). */
 html[data-md-enabled="true"] form:has(#prompt-textarea):focus-within{
  outline:2px solid transparent!important;outline-offset:2px!important;border-color:var(--md-link)!important;
  box-shadow:0 0 0 1px var(--md-link),0 0 0 5px color-mix(in srgb,var(--md-accent) 22%,transparent),0 10px 30px -8px color-mix(in srgb,var(--md-accent) 30%,transparent)!important;
@@ -193,5 +193,4 @@ html[data-md-enabled="true"] form:has(#prompt-textarea) :is(button[data-testid="
  background:linear-gradient(160deg,var(--md-accent) 35%,var(--md-send-deep,var(--md-accent)))!important;
  box-shadow:0 2px 8px -2px color-mix(in srgb,var(--md-accent) 60%,transparent)!important;
 }
-@media(prefers-reduced-motion:reduce){html[data-md-enabled="true"] form:has(#prompt-textarea){transition:none!important;}}
 /* page-polish:end */

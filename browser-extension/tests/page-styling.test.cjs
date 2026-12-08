@@ -162,3 +162,7 @@ test('page polish: code blocks use one padding layer and keep the relative-colou
  assert.match(css,/--md-syn-str:var\(--md-link\)/);assert.match(css,/@supports \(color:oklch\(from red l c h\)\)/);
 });
 
+
+// Living Worlds hide while composer geometry animates (engine.mjs nativeLayoutMoving), so a
+// composer transition would blink the world out on every focus change.
+test('no transitions or animations on composer elements',()=>{const css=require('node:fs').readFileSync(require('node:path').join(__dirname,'../extension/theme.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');const bad=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,sel,body])=>/prompt-textarea|composer|thread-bottom/.test(sel)&&/\b(transition|animation)\s*:(?!\s*none)/.test(body)).map(m=>m[1].trim());assert.deepEqual(bad,[]);});
