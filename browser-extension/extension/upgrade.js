@@ -7,7 +7,7 @@ const selected=worlds[new URLSearchParams(location.search).get('world')];
 const collection=document.getElementById('collection');
 if(collection)collection.textContent='Starlit Cat, Mecha Reactor, Neon Sentinel and Retro Arcade; the Living Worlds Rainy Tokyo Loft, Cozy Train Journey and Starship Journey; and the natural cat companion. Living Worlds and the cat offer Still, Subtle or Playful motion.';
 if(selected)document.getElementById('selected').textContent=selected+' is part of Premium. Your current appearance has not been changed.';
-document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedAnnualUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ year'}));
+document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedAnnualUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ year, proposed'}));
 const links=ChatDrobeAccess.websiteLinks();
 for(const node of document.querySelectorAll('[data-site-link]')){
  const url=links[node.dataset.siteLink];

@@ -4,7 +4,7 @@ async function request(kind){const r=await chrome.runtime.sendMessage({scope:'mo
 function paint(s){
  last=s;
  const setup=!!s.connected&&!s.premium&&(s.lastErrorCode==='ACCESS_SIGNING_NOT_READY'||s.lastErrorCode==='PROOF_INVALID'||/Premium-signing|BILLING_SIGNING_PRIVATE_KEY|signing key/i.test(s.lastError||''));
- $('plan').textContent=s.adminPremium?'Admin Premium — complimentary':s.testSubscription?'Test Plus — verified sandbox subscription':setup?'Connected — Premium setup required':s.connected&&s.lastError?'Connected — access check pending':'Free';
+ $('plan').textContent=s.adminPremium?'Admin Premium — complimentary':s.testSubscription?'Test Premium — verified sandbox subscription':setup?'Connected — Premium setup required':s.connected&&s.lastError?'Connected — access check pending':'Free';
  $('email').textContent=s.accountEmail||'Not connected to a ChatDrobe account.';$('code').textContent=s.linkCode||'';$('pairing').hidden=!s.linkCode;
  $('code-expiry').textContent=s.linkExpires?'Code expires at '+new Date(s.linkExpires*1000).toLocaleTimeString()+'.':'Codes expire after ten minutes.';
  $('status').textContent=s.lastError||(s.premium?'Premium is ready. Open ChatGPT to use your world.':s.linkCode?'Step 2: approve the prefilled code on ChatDrobe, then return here.':s.connected?'Account connected. A subscription is required for Premium.':'Step 1: sign in and approve this extension.');

@@ -26,9 +26,9 @@ page('/','Living worlds for your ChatGPT workspace',injectHome(home(themes,confi
 page('/themes/','Living environments and static themes',catalog(themes));
 for(const t of themes){page('/themes/'+t.id+'/',t.name+' theme for your workspace',world(t,themes),t.description+' Preview this original ChatDrobe theme and download appearance settings.');write('downloads/appearances/'+t.id+'.json',JSON.stringify({format:'chatdrobe-appearance',version:1,prefs:{theme:t.id,mode:'theme',enabled:true,motion:false,decoration:true}},null,2)+'\n');}
 for(const[route,doc]of Object.entries(documents(config))){if(route==='/pricing/')continue;page(route,doc.title,documentPage(doc.title,doc.content));}
-page('/features/','Features',featuresPage(themes),'Explore Free themes and Plus Living environments, reading controls and local workspace tools for ChatGPT.');
-page('/premium/','ChatDrobe Plus — Living Worlds',premiumPage(themes),'Meet Rainy Tokyo Loft, Starship Journey and Cozy Train Journey. Plus includes all static themes and three Living environments; checkout is not enabled yet.');
-page('/pricing/','Free vs Plus',pricingPage(themes,config),`ChatDrobe Plus is $${config.plusAnnualUsd}/year. Compare static themes, Living Worlds and local tools. Live checkout is not enabled yet.`);
+page('/features/','Features',featuresPage(themes),'Explore Free themes and Premium Living environments, reading controls and local workspace tools for ChatGPT.');
+page('/premium/','ChatDrobe Premium — Living Worlds',premiumPage(themes),'Meet Rainy Tokyo Loft, Starship Journey and Cozy Train Journey. Premium includes all static themes and three Living environments; checkout is not enabled yet.');
+page('/pricing/','Free vs Premium',pricingPage(themes,config),`ChatDrobe Premium is $${config.plusAnnualUsd}/year. Compare static themes, Living Worlds and local tools. Live checkout is not enabled yet.`);
 page('/living-worlds/','Living Worlds — Tokyo, Starship and Train',livingWorldsShowcase(),'Explore the three Living environments in the private extension build: Rainy Tokyo Loft, Starship Journey and Cozy Train Journey.');
 // Internal launch positioning lives in docs/GO-TO-MARKET.md and is intentionally not published.
 for(const[route,doc]of Object.entries(accountPages()))page(route,doc.title,doc.body,'Manage your verified ChatDrobe account, subscription status and secure sign-in. No private account data is included in this page.');

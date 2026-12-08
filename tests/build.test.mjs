@@ -19,3 +19,9 @@ test('build manifest versions come from package.json and release.json, not hardc
  assert.equal(manifest.websiteVersion,JSON.parse(fs.readFileSync('package.json','utf8')).version);
  assert.equal(manifest.extensionVersion,JSON.parse(fs.readFileSync('release.json','utf8')).extension.version);
 });
+
+// When the mobile layout hides a headline <br>, the words on either side must stay separated.
+test('living-worlds hero keeps a space where the mobile layout hides a line break',()=>{const html=fs.readFileSync('src/living-collection.mjs','utf8');assert.match(html,/A place to <br>/);assert.doesNotMatch(html,/to<br><span class="italic">get/);});
+
+// The paid tier is called "Premium" everywhere users can read it; internal plan ids are unchanged.
+test('built website never calls the paid tier Plus',()=>{const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);const hits=walk('dist').filter(f=>/\.(html|js|mjs|json)$/.test(f)).filter(f=>/\b(Plus|PLUS)\b/.test(fs.readFileSync(f,'utf8').replace(/ChatGPT Plus/g,'')));assert.deepEqual(hits,[]);});

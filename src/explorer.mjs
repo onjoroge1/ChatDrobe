@@ -10,7 +10,7 @@ export function explorerContent(html,route,themes){
   .replaceAll('All 12 original worlds are unlocked in the private beta.',`${free} original worlds are Free. Four Premium worlds require the verified eligible account access; no paid checkout is active.`)
   .replaceAll('All 12 worlds are unlocked.',`${free} worlds are Free; Premium requires the verified account access.`)
   .replaceAll('8 complete original worlds',`${free} complete original worlds`)
-  .replaceAll('8 Free / full collection Plus',`${free} Free / full collection Plus`)
+  .replaceAll('8 Free / full collection Premium',`${free} Free / full collection Premium`)
   .replaceAll('All unlocked in the private beta.','Free starter worlds plus a Premium account collection.')
   .replaceAll('Unlocked now','Free world / Premium account access')
   .replaceAll('12 original worlds',`${total} original worlds`)
