@@ -4,7 +4,7 @@ This is the WEBSITE part of the collection. The extension runtime remains a sepa
 
 ## Delivered in the extension test package
 
-Three new Free starter worlds: Rally Garage (`rally`, Cars), Orbital Bridge (`bridge`, Spaceships), Solar Observatory (`observatory`, Space). Each has original light/dark artwork and a coordinated palette. Total: 15 worlds / 11 Free / four Premium worlds, 30 palette combinations. Fresh preferences default to Light for both workspace and side panel; existing explicit preferences are preserved.
+Three new Free starter worlds: Rally Garage (`rally`, Cars), Orbital Bridge (`bridge`, Spaceships), Solar Observatory (`observatory`, Space). Each has original light/dark artwork and a coordinated palette. Total at the time: 15 worlds / 11 Free / four Premium worlds, 30 palette combinations. Fresh preferences default to Light for both workspace and side panel; existing explicit preferences are preserved.
 
 Their opt-in Premium routines are distinct: a car cruise/park/headlight sequence, an undock/inspect/recharge drone, and a single miniature planetary orbit. The new routines use a small clear margin above the composer. They skip narrow/covered layouts and stop on interaction, reduced motion, visibility/focus changes. No transcript text is inspected by these three routines. Existing Word Bites remains a separate text-access permission.
 

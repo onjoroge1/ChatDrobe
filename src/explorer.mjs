@@ -7,7 +7,7 @@ export function explorerContent(html,route,themes){
  const total=themes.length,free=themes.filter(t=>t.plan==='free').length;
  html=html.replaceAll('All 12 worlds unlocked',`${free} Free worlds · Premium account access`)
   .replaceAll('All 12 themes are unlocked in this beta.',`${free} Free worlds are available without a subscription. Premium requires verified eligible account access.`)
-  .replaceAll('All 12 original worlds are unlocked in the private beta.',`${free} original worlds are Free. Four Premium worlds require the verified eligible account access; no paid checkout is active.`)
+  .replaceAll('All 12 original worlds are unlocked in the private beta.',`${free} original worlds are Free. ${total-free} Premium worlds require the verified eligible account access; no paid checkout is active.`)
   .replaceAll('All 12 worlds are unlocked.',`${free} worlds are Free; Premium requires the verified account access.`)
   .replaceAll('8 complete original worlds',`${free} complete original worlds`)
   .replaceAll('8 Free / full collection Premium',`${free} Free / full collection Premium`)

@@ -50,7 +50,7 @@ async function panel({prefs={},premium=true,diagnostics}={}){
 
 test('one gallery switches a moving Living World to a theme and acknowledges the page',async()=>{
  const p=await panel({prefs:C.selectExperience({}, {kind:'living',id:'train',motion:'playful'})});
- assert.equal(p.shadow.querySelectorAll('.world').length,19);
+ assert.equal(p.shadow.querySelectorAll('.world').length,23);
  assert.equal(p.find('button','Playful').getAttribute('aria-pressed'),'true');
  await p.click('Select Rally Garage');
  assert.deepEqual(P.experience(p.state().prefs),{kind:'theme',id:'rally',motion:'playful'});

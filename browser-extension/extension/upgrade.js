@@ -1,8 +1,8 @@
 /* Upgrade information only; user-initiated website links do not grant access. */
 'use strict';
-// Premium: four static themes, three Living Worlds and the natural cat companion,
+// Premium: five static themes, three Living Worlds and the natural cat companion,
 // each with Still, Subtle or Playful motion.
-const worlds={starlit:'Starlit Cat',reactor:'Mecha Reactor',sentinel:'Neon Sentinel',arcade:'Retro Arcade',tokyo:'Rainy Tokyo Loft',train:'Cozy Train Journey',starship:'Starship Journey',cat:'The natural cat companion'};
+const worlds={starlit:'Starlit Cat',reactor:'Mecha Reactor',sentinel:'Neon Sentinel',arcade:'Retro Arcade',synthwave:'Synthwave Sunset',tokyo:'Rainy Tokyo Loft',train:'Cozy Train Journey',starship:'Starship Journey',cat:'The natural cat companion'};
 const selected=worlds[new URLSearchParams(location.search).get('world')];
 const collection=document.getElementById('collection');
 if(collection)collection.textContent='Living Worlds and the natural cat companion offer Still, Subtle or Playful motion. If Premium ends, ChatGPT returns to a Free appearance and your notes and saved preferences stay.';

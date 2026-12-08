@@ -1,6 +1,6 @@
 // Guards for the ChatGPT answer polish in theme.css (code blocks, tables, typography, composer focus/send).
 // The colour checks evaluate the derivations exactly as written in theme.css, so editing a mix percentage,
-// a hue rotation or the variable a token uses is re-checked against all 30 palette variants.
+// a hue rotation or the variable a token uses is re-checked against all 38 palette variants.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const P=require('../extension/prefs.js');
 const base=path.join(__dirname,'../extension');
@@ -79,7 +79,7 @@ function variants(){
   env['--md-link']=line.match(/--md-link:(#[0-9a-f]{6})/)[1];env['--md-button-ink']=line.match(/--md-button-ink:(#[0-9a-f]{6})/)[1];
   out.push({id,mode,env});
  }
- assert.equal(out.length,30,'expected 30 palette variants');
+ assert.equal(out.length,38,'expected 38 palette variants');
  return out;
 }
 const varRule=(rules,mode,supports)=>{const env={};for(const r of rules){
@@ -148,7 +148,7 @@ test('page polish: every theme.css rule is scoped under html[data-md-enabled="tr
  const css=source(),all=unscoped(css),own=unscoped(css,{blockOnly:true});
  assert.deepEqual(all.bad,[]);assert.deepEqual(own.bad,[]);assert.ok(own.count>=25,`page-polish block has ${own.count} rules`);
 });
-test('page polish: syntax, table header, h3, inline code and send colours meet 4.5:1 for all 30 palette variants',()=>{
+test('page polish: syntax, table header, h3, inline code and send colours meet 4.5:1 for all 38 palette variants',()=>{
  assert.deepEqual(checkContrast(source()),[]);
 });
 test('page polish: derived syntax colours stay visibly distinct',()=>{assert.deepEqual(distinctSyntax(source()),[]);});

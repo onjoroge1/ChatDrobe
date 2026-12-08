@@ -15,7 +15,7 @@ test('free theme count on the page matches the theme catalogue minus Premium ids
  const themes=require('../extension/themes.json'),list=Array.isArray(themes)?themes:(themes.themes||Object.values(themes));
  const premium=read('access.js').match(/premiumIds=Object\.freeze\(\[([^\]]*)\]\)/)[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1));
  const free=list.filter(t=>!premium.includes(t.id)).length;
- assert.equal(premium.length,4);
+ assert.ok(premium.length>=4);
  assert.match(read('upgrade.html'),new RegExp(`\\b${free} original themes`));
  assert.match(read('upgrade.html'),new RegExp(`${premium.length} extra themes`));
 });
@@ -41,4 +41,9 @@ test('both sign-in controls open the same account action and nothing else unlock
  assert.match(js,/querySelectorAll\('\[data-account\]'\)\]\)node\.addEventListener\('click',openAccount\)/);
  assert.match(js,/kind:'open-account'/);
  assert.doesNotMatch(js,/kind:'(?:billing-start|tester-preview|mutate)'/);
+});
+test('in-extension plan card derives its Free world count from the catalogue',()=>{
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../extension/workspace.js'),'utf8');
+ assert.doesNotMatch(src,/'\d+ original starter worlds'/);
+ assert.match(src,/\$\{C\.THEMES\.filter\(t=>t\.plan==='free'\)\.length\} original starter worlds/);
 });

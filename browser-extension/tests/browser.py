@@ -179,8 +179,8 @@ with sync_playwright() as p:
     if(m.kind==='idle-preview')return {ok:true};return {ok:true,state:structuredClone(fakeState),access:{premium:fixturePremium,testSubscription:fixturePremium,testerPreview:false,paid:false}};
     }},storage:{onChanged:{addListener:fn=>handlers.push(fn)}}};""")
     script(panel,'panel-style.js');script(panel,'workspace.js')
-    expect(panel.get_by_role('button',name='Free · 11',exact=True)).to_be_visible()
-    assert panel.locator('.world').count()==19
+    expect(panel.get_by_role('button',name='Free · 14',exact=True)).to_be_visible()
+    assert panel.locator('.world').count()==23
     first_card=panel.locator('.world').first.bounding_box()
     assert first_card and first_card['y']<560, ('Gallery starts too far below its controls',first_card)
     assert panel.locator('.content').evaluate('(n)=>n.scrollWidth<=n.clientWidth'), 'Panel content overflows horizontally'
@@ -188,7 +188,7 @@ with sync_playwright() as p:
     passed('Initial 360px panel shows the first world above 560px without horizontal overflow; motion details start collapsed')
     panel.screenshot(path=str(OUT/'initial-gallery.png'))
     panel.get_by_role('button',name='Premium',exact=True).click()
-    assert panel.locator('.world').count()==8
+    assert panel.locator('.world').count()==9
     # Redesign: a locked card explains Premium in the panel; only the explicit button requests an account.
     panel.get_by_role('button',name='Starlit Cat, Premium, locked',exact=True).click()
     expect(panel.get_by_role('region',name='Premium required')).to_contain_text('Starlit Cat is part of Premium')
@@ -256,9 +256,9 @@ with sync_playwright() as p:
     passed('Word Bites permission cannot be skipped in Advanced effects')
     panel.get_by_role('tab',name='Read',exact=True).click()
     panel.get_by_label('Panel appearance',exact=True).select_option('light')
-    panel.get_by_role('button',name='Free · 11',exact=True) if False else None
+    panel.get_by_role('button',name='Free · 14',exact=True) if False else None
     panel.get_by_role('tab',name='Worlds',exact=True).click()
-    panel.get_by_role('button',name='Free · 11',exact=True).click()
+    panel.get_by_role('button',name='Free · 14',exact=True).click()
     panel.screenshot(path=str(OUT/'free-panel-light.png'),full_page=True)
     assert not errors,errors
     passed('No uncaught runtime errors in page and side-panel fixtures')

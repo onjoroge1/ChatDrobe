@@ -126,22 +126,23 @@ html[data-md-enabled="true"][data-md-theme="starlit"]{--md-wash-2:#e6b779;}
 html[data-md-enabled="true"][data-md-theme="reactor"]{--md-wash-2:#c8743c;}
 html[data-md-enabled="true"][data-md-theme="sentinel"]{--md-wash-2:#7a4dd8;}
 html[data-md-enabled="true"][data-md-theme="arcade"]{--md-wash-2:#e0479e;}
-html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]){
+html[data-md-enabled="true"][data-md-theme="synthwave"]{--md-wash-2:#ffb347;}
+html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]){
  --md-wash-a:14%;--md-wash-b:10%;
  --md-wash:radial-gradient(1100px 640px at 94% -12%,color-mix(in srgb,var(--md-accent) var(--md-wash-a),transparent),transparent 72%),radial-gradient(950px 620px at 2% 112%,color-mix(in srgb,var(--md-wash-2) var(--md-wash-b),transparent),transparent 72%);
 }
-html[data-md-enabled="true"][data-md-decoration="true"][data-md-scheme="dark"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]){--md-wash-a:14%;--md-wash-b:16%;}
-html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]) main{
+html[data-md-enabled="true"][data-md-decoration="true"][data-md-scheme="dark"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]){--md-wash-a:14%;--md-wash-b:16%;}
+html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]) main{
  /* Wash first: patterns have one or two layers, so per-layer lists must not depend on their count. */
  background-image:var(--md-wash),var(--md-pattern)!important;background-size:auto,auto,var(--md-pattern-size)!important;background-attachment:fixed,fixed,scroll,scroll!important;
 }
-html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]) :is(#thread-bottom-container,#thread-bottom){
+html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]) :is(#thread-bottom-container,#thread-bottom){
  background-image:var(--md-wash)!important;background-attachment:fixed!important;
 }
-html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]) :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]){
+html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]) :is(#stage-slideover-sidebar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]){
  background:linear-gradient(180deg,color-mix(in srgb,var(--md-accent) 12%,var(--md-panel)) 0,var(--md-panel) 55%,color-mix(in srgb,var(--md-wash-2) 8%,var(--md-panel)) 100%)!important;
 }
-html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"]) [data-message-author-role="user"] .user-message-bubble-color{
+html[data-md-enabled="true"][data-md-decoration="true"]:is([data-md-theme="starlit"],[data-md-theme="reactor"],[data-md-theme="sentinel"],[data-md-theme="arcade"],[data-md-theme="synthwave"]) [data-message-author-role="user"] .user-message-bubble-color{
  background:linear-gradient(180deg,color-mix(in srgb,var(--md-accent) 10%,var(--md-soft)),var(--md-soft))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--md-accent) 22%,transparent)!important;
 }
 /* premium-atmosphere:end */

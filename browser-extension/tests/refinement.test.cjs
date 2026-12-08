@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const P=require('../extension/prefs.js'),C=require('../extension/core.js');
 const base=path.join(__dirname,'../extension');
-test('30 palette variants keep normal text readable on all main surfaces',()=>{
+test('38 palette variants keep normal text readable on all main surfaces',()=>{
  const palettes=require('../extension/palettes.json');
  for(const[id,modes]of Object.entries(palettes))for(const[mode,p]of Object.entries(modes)){
   for(const key of ['bg','surface','panel','soft'])assert.ok(P.contrast(p.text,p[key])>=4.5,`${id}/${mode} text on ${key}`);
