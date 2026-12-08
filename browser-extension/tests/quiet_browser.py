@@ -24,17 +24,46 @@ def wait_for_state(page,expression):
   if page.evaluate(expression):return
   page.clock.run_for(50)
  raise AssertionError('Page state did not settle within 5 seconds: '+expression)
-def wait_for_painted_gap(page):
- """Wait for real paint and measure all protected bounds in the same DOM read.
+NEXT_FRAME="""() => new Promise(resolve => {
+ // A fresh ResizeObserver reports in the next real rendering update, after
+ // observers created earlier (the engine's) in that same update. The installed
+ // fake clock replaces requestAnimationFrame, but not this real frame barrier.
+ const ro=new ResizeObserver(()=>{ro.disconnect();resolve();});
+ ro.observe(document.documentElement);
+})"""
+HOST_PAINT="""() => {
+ const host=document.querySelector('#chatdrobe-environment');
+ if(!host||host.hidden||getComputedStyle(host).display==='none'||!host.getClientRects().length)return null;
+ const r=host.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};
+}"""
+def settle_geometry(page):
+ """Let the renderer's own geometry pipeline finish before asserting paint.
 
- diagnostics() synchronously measures layout, but a later ResizeObserver can
- provisionally hide fallback art until its next RAF. With an installed clock,
- returning on diagnostic visibility alone can strand that frame before a
- separate Playwright bounding_box() call. Do not force layout through another
- diagnostics call here: recovery must happen through the renderer's own RAF.
+ diagnostics() measures layout synchronously and can unhide the host, while a
+ ResizeObserver notification for newly observed nodes is still due on the next
+ real frame. That notification provisionally hides fallback art until a fake
+ clock RAF re-measures it. Fake-clock time and real frames drift, so alternate
+ fake RAF flushes with real frame barriers until host paint is unchanged across
+ a full RAF + real-frame cycle. Never force layout through diagnostics here.
  """
+ previous=object()
  for _ in range(100):
-  page.clock.run_for(50)
+  page.clock.run_for(50);page.evaluate(NEXT_FRAME)
+  current=page.evaluate(HOST_PAINT)
+  if current==previous:return current
+  previous=current
+ raise AssertionError('Renderer geometry did not settle within 5 seconds')
+def wait_for_painted_gap(page):
+ """Wait for settled real paint and measure all protected bounds in one DOM read.
+
+ Returning on the first painted read can observe a host that diagnostics()
+ made visible before a pending ResizeObserver frame hides it again; require
+ the painted geometry to survive a full RAF + real-frame cycle instead.
+ Recovery must happen through the renderer's own RAF.
+ """
+ previous=None
+ for _ in range(100):
+  page.clock.run_for(50);page.evaluate(NEXT_FRAME)
   geometry=page.evaluate("""() => {
    const host=document.querySelector('#chatdrobe-environment');
    const message=document.querySelector('[data-message-author-role="assistant"]');
@@ -44,8 +73,9 @@ def wait_for_painted_gap(page):
    const bounds=box(host),messageBounds=box(message),composerBounds=box(composer);
    return bounds&&messageBounds&&composerBounds?{bounds,message:messageBounds,composer:composerBounds}:null;
   }""")
-  if geometry:return geometry
- raise AssertionError('Fallback artwork did not recover a painted box within 5 seconds')
+  if geometry and geometry==previous:return geometry
+  previous=geometry
+ raise AssertionError('Fallback artwork did not recover a stable painted box within 5 seconds')
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH',shutil.which('chromium')),headless=True,args=['--no-sandbox'])
  page=browser.new_page(viewport={'width':1720,'height':1050});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -106,6 +136,7 @@ with sync_playwright() as p:
   node_count=page.evaluate('env.diagnostics().sceneNodes')
   assert node_count<=320,(world,node_count)
   if world!='starship':
+   settle_geometry(page)
    bounds=room.locator('.companion-habitat').bounding_box()
    assert bounds and bounds['width']>0 and bounds['height']>0,(world,bounds)
    protected=page.locator('form,main .markdown,main [data-message-author-role],button,nav,header,aside').evaluate_all("nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}).filter(r=>r.width>0&&r.height>0)")
