@@ -33,13 +33,11 @@ html[data-md-enabled="true"] [data-message-author-role] a{color:var(--md-link)!i
 html[data-md-enabled="true"] [data-message-author-role] .markdown a :is(strong,b,em){color:inherit!important;}
 html[data-md-enabled="true"] [data-message-author-role] a:hover{text-decoration-thickness:2px;}
 /* Inline variables are not dark-mode code blocks. */
-html[data-md-enabled="true"] [data-message-author-role] code:not(pre code){background:var(--md-soft)!important;color:var(--md-text)!important;border:1px solid var(--md-line);border-radius:5px;padding:.08em .28em;box-decoration-break:clone;font-size:.9em;white-space:break-spaces;overflow-wrap:anywhere;}
+html[data-md-enabled="true"] [data-message-author-role] code:not(pre code){background:var(--md-inline-code-bg,var(--md-soft))!important;color:var(--md-text)!important;border:1px solid var(--md-inline-code-line,var(--md-line));border-radius:5px;padding:.08em .28em;box-decoration-break:clone;font-size:.9em;white-space:break-spaces;overflow-wrap:anywhere;}
 html[data-md-enabled="true"] [data-message-author-role] code:not(pre code)::before,html[data-md-enabled="true"] [data-message-author-role] code:not(pre code)::after{content:none!important;}
 html[data-md-enabled="true"] [data-message-author-role] :is(pre,code){font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;}
-html[data-md-enabled="true"] [data-message-author-role] pre{background:var(--md-panel)!important;border:1px solid var(--md-line);border-radius:12px;color:var(--md-text)!important;overflow:auto;padding:12px 14px;}
+html[data-md-enabled="true"] [data-message-author-role] pre{background:var(--md-code-bg,var(--md-panel))!important;border:1px solid var(--md-line);border-radius:14px;color:var(--md-text)!important;overflow:auto;padding:0!important;}
 html[data-md-enabled="true"] [data-message-author-role] pre :is(code,code span){background-color:transparent!important;color:var(--md-text)!important;}
-html[data-md-enabled="true"] [data-message-author-role] pre :is(.token.keyword,.token.string,.hljs-keyword,.hljs-string){color:var(--md-link)!important;}
-html[data-md-enabled="true"] [data-message-author-role] pre :is(.token.comment,.hljs-comment){color:var(--md-muted)!important;}
 /* Code toolbars and source/citation pills need their own surface + foreground pair. */
 html[data-md-enabled="true"] [data-message-author-role] :is(pre>div,[data-testid="code-block-toolbar"],[class*="code-block"] header){background:var(--md-panel)!important;color:var(--md-muted)!important;}
 html[data-md-enabled="true"] [data-message-author-role] :is(a[data-testid*="citation"],button[data-testid*="citation"],.citation,[data-state]a.rounded-full){background:var(--md-soft)!important;color:var(--md-text)!important;border-color:var(--md-line)!important;box-shadow:none!important;}
@@ -67,9 +65,6 @@ html[data-md-enabled="true"] form:has(#prompt-textarea){
 html[data-md-enabled="true"][data-md-scheme="dark"] form:has(#prompt-textarea){
  background:color-mix(in srgb,var(--md-surface) 92%,white)!important;
  box-shadow:0 10px 28px #00000055,0 0 0 1px color-mix(in srgb,var(--md-accent) 14%,transparent)!important;
-}
-html[data-md-enabled="true"] form:has(#prompt-textarea):focus-within{
- outline:2px solid var(--md-accent)!important;outline-offset:2px!important;
 }
 html[data-md-enabled="true"] form:has(#prompt-textarea) :is(#composer-background,[data-testid="composer"],.bg-token-bg-primary,.bg-token-bg-secondary,.bg-token-main-surface-primary,.bg-token-main-surface-secondary,[data-type="unified-composer"]){
  background:transparent!important;color:var(--md-text)!important;box-shadow:none!important;
@@ -123,3 +118,80 @@ html[data-md-enabled="true"][data-md-theme="bridge"] form:has(#prompt-textarea){
 html[data-md-enabled="true"][data-md-theme="observatory"] form:has(#prompt-textarea){border-radius:18px!important;}
 /* Retain an opaque reading plane when decorative patterns are on. */
 html[data-md-enabled="true"]:is([data-md-theme="rally"],[data-md-theme="bridge"],[data-md-theme="observatory"]) [data-message-author-role="assistant"]{background-color:var(--md-bg)!important;}
+
+/* page-polish:start — answer polish: code blocks, tables, typography, composer focus/send.
+   Colours, borders, radii and padding only: never hides, moves, reorders or resizes ChatGPT controls.
+   Every colour derives from palette variables; tests/page-styling.test.cjs recomputes each derivation
+   for all 30 palette variants and holds text/syntax colours to 4.5:1 on their backgrounds. */
+html[data-md-enabled="true"] [data-message-author-role]{
+ --md-code-bg:color-mix(in srgb,var(--md-panel) 55%,var(--md-bg));
+ --md-code-bar:color-mix(in srgb,var(--md-accent) 6%,var(--md-code-bg));
+ --md-syn-kw:var(--md-link);--md-syn-str:var(--md-link);--md-syn-num:var(--md-link);--md-syn-fn:var(--md-link);
+ --md-table-bg:color-mix(in srgb,var(--md-surface) 70%,var(--md-bg));
+ --md-table-head:color-mix(in srgb,var(--md-accent) 9%,var(--md-panel));
+ --md-table-zebra:color-mix(in srgb,var(--md-text) 4%,var(--md-table-bg));
+ --md-table-rule:color-mix(in srgb,var(--md-line) 60%,var(--md-table-bg));
+ --md-h3:var(--md-link);
+ --md-inline-code-bg:color-mix(in srgb,var(--md-accent) 10%,var(--md-surface));
+ --md-inline-code-line:color-mix(in srgb,var(--md-accent) 28%,var(--md-line));
+}
+/* Distinct syntax hues: --md-link (already >=4.5:1 on every surface) rotated in OKLCH. Without relative
+   colour support the fallback above keeps every token on --md-link, distinguished by weight and style. */
+@supports (color:oklch(from red l c h)){
+ /* Send gradient deepens away from the icon ink: mixes toward the ink's lightness inverse, so contrast only rises. */
+ html[data-md-enabled="true"] form:has(#prompt-textarea){--md-send-deep:color-mix(in srgb,var(--md-accent) 80%,oklch(from var(--md-button-ink) calc(1 - l) 0 h));}
+ html[data-md-enabled="true"][data-md-scheme="light"] [data-message-author-role]{
+  --md-syn-str:oklch(from var(--md-link) calc(l - .05) max(c, .09) calc(h + 150));
+  --md-syn-num:oklch(from var(--md-link) calc(l - .05) max(c, .09) calc(h + 75));
+  --md-syn-fn:oklch(from var(--md-link) calc(l - .05) max(c, .09) calc(h - 75));
+ }
+ html[data-md-enabled="true"][data-md-scheme="dark"] [data-message-author-role]{
+  --md-syn-str:oklch(from var(--md-link) calc(l + .03) max(c, .09) calc(h + 150));
+  --md-syn-num:oklch(from var(--md-link) calc(l + .03) max(c, .09) calc(h + 75));
+  --md-syn-fn:oklch(from var(--md-link) calc(l + .03) max(c, .09) calc(h - 75));
+ }
+}
+/* Code blocks: one padding layer (fixes pre + inner wrapper doubling), a tinted header strip, syntax tokens. */
+html[data-md-enabled="true"] [data-message-author-role] pre{box-shadow:0 1px 2px color-mix(in srgb,var(--md-text) 6%,transparent);}
+html[data-md-enabled="true"] [data-message-author-role] pre>code{display:block;padding:14px 16px!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre:not(:has(code)){padding:12px 14px!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre>div:only-child{background:var(--md-code-bg)!important;border-radius:inherit!important;}
+html[data-md-enabled="true"] [data-message-author-role] :is([data-testid="code-block-toolbar"],pre div:first-child:has(~ code,~ * code)){
+ background:var(--md-code-bar)!important;color:var(--md-muted)!important;
+ border-bottom:1px solid var(--md-line)!important;border-radius:13px 13px 0 0!important;font-weight:600!important;letter-spacing:.03em!important;
+}
+html[data-md-enabled="true"] [data-message-author-role] pre code :is(.hljs-keyword,.hljs-literal,.token.keyword){color:var(--md-syn-kw)!important;font-weight:600!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre code :is(.hljs-string,.token.string){color:var(--md-syn-str)!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre code :is(.hljs-number,.hljs-built_in,.token.number,.token.builtin){color:var(--md-syn-num)!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre code :is(.hljs-title,.token.function){color:var(--md-syn-fn)!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre code :is(.hljs-comment,.token.comment){color:var(--md-muted)!important;font-style:italic!important;}
+html[data-md-enabled="true"] [data-message-author-role] pre code .hljs-string .hljs-subst{color:var(--md-text)!important;}
+/* Tables: framed card, tinted header row, zebra rows, quiet column rules. Corner cells follow the frame radius. */
+html[data-md-enabled="true"] [data-message-author-role] .markdown table{
+ border-collapse:separate!important;border-spacing:0!important;border:1px solid var(--md-line)!important;border-radius:12px!important;background:var(--md-table-bg)!important;
+}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table thead th{background:var(--md-table-head)!important;color:var(--md-text)!important;border-bottom:1px solid var(--md-line)!important;font-weight:650!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table tbody tr:nth-child(even) td{background:var(--md-table-zebra)!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table tbody tr:last-child td{border-bottom:0!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table :is(th,td)+:is(th,td){border-left:1px solid var(--md-table-rule)!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table>:first-child>tr:first-child>:first-child{border-start-start-radius:11px!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table>:first-child>tr:first-child>:last-child{border-start-end-radius:11px!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table>:last-child>tr:last-child>:first-child{border-end-start-radius:11px!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown table>:last-child>tr:last-child>:last-child{border-end-end-radius:11px!important;}
+/* Answer typography: ruled h2, accent h3, accent list markers (contrast-safe --md-link). */
+html[data-md-enabled="true"] [data-message-author-role] .markdown h2{font-weight:680!important;letter-spacing:-.012em;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--md-line) 70%,transparent);}
+html[data-md-enabled="true"] [data-message-author-role] .markdown h3{color:var(--md-h3)!important;font-weight:650!important;}
+html[data-md-enabled="true"] [data-message-author-role] .markdown li::marker{color:var(--md-link);}
+html[data-md-enabled="true"] [data-message-author-role] code:not(pre code){font-weight:550;}
+/* Composer: accent halo on focus. A transparent outline keeps a visible ring in forced-colours mode. */
+html[data-md-enabled="true"] form:has(#prompt-textarea){transition:box-shadow .18s ease,border-color .18s ease;}
+html[data-md-enabled="true"] form:has(#prompt-textarea):focus-within{
+ outline:2px solid transparent!important;outline-offset:2px!important;border-color:var(--md-link)!important;
+ box-shadow:0 0 0 1px var(--md-link),0 0 0 5px color-mix(in srgb,var(--md-accent) 22%,transparent),0 10px 30px -8px color-mix(in srgb,var(--md-accent) 30%,transparent)!important;
+}
+html[data-md-enabled="true"] form:has(#prompt-textarea) :is(button[data-testid="send-button"],button[aria-label="Send prompt"]){
+ background:linear-gradient(160deg,var(--md-accent) 35%,var(--md-send-deep,var(--md-accent)))!important;
+ box-shadow:0 2px 8px -2px color-mix(in srgb,var(--md-accent) 60%,transparent)!important;
+}
+@media(prefers-reduced-motion:reduce){html[data-md-enabled="true"] form:has(#prompt-textarea){transition:none!important;}}
+/* page-polish:end */
