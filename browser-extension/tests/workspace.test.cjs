@@ -78,8 +78,12 @@ test('a motion click queued behind a new world applies to that new world',async(
  const mutations=p.messages.filter(m=>m.kind==='mutate');assert.equal(mutations.length,2);
  assert.deepEqual({...mutations[1].action.value},{kind:'living',id:'train',motion:'subtle'});
 });
-test('locked motion requests account linking immediately while the control keeps showing actual applied motion',async()=>{
- const p=await panel({premium:false});await p.click('Subtle');
+test('locked motion explains Premium before account linking while the control keeps showing actual applied motion',async()=>{
+ // Changed with the panel-gaps fix: a locked motion click first explains why, then links only on request.
+ const p=await panel({premium:false});await p.click('Subtle (Premium)');
+ assert.equal(p.messages.filter(m=>m.kind==='open-upgrade').length,0);
+ assert.match(p.shadow.querySelector('.upsell').textContent,/Subtle motion is part of Premium/);
+ await p.click('Connect account to unlock');
  const pending=p.messages.filter(m=>m.kind==='open-upgrade').at(-1);
  assert.deepEqual({...pending.target},{kind:'theme',id:'mooncat',motion:'subtle'});
  assert.equal(p.messages.filter(m=>m.kind==='mutate').length,0);

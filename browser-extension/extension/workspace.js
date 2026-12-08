@@ -64,7 +64,7 @@
     try{
       const before=JSON.stringify(s.prefs);s=await request('mutate',action);motionChoice=P.experience(s.prefs).motion;
       if(before!==JSON.stringify(s.prefs)){pageStatus=null;pageCheck++;}
-      apply();if(redraw)render();schedulePageCheck(true);info(DEMO&&!demoStorage?'Demo saved in memory only.':'Saved on this browser.');return true;
+      clearUpsell();apply();if(redraw)render();schedulePageCheck(true);info(DEMO&&!demoStorage?'Demo saved in memory only.':'Saved on this browser.');return true;
     }catch(err){info(err.message||'Could not save changes.',true);return false;}
   }
   function mutate(action,redraw=false){return enqueueUI(()=>saveAction(action,redraw));}
@@ -72,12 +72,33 @@
     if(DEMO){info('Premium upgrade preview. Checkout is not connected; no payment is collected.');return;}
     try{info('Checking Premium access…');const reply=await chrome.runtime.sendMessage({scope:'mooddock',kind:'open-upgrade',world,target});if(!reply?.ok)throw new Error(reply?.error||'Could not check access.');if(reply.applied){access=reply.access;s=C.state(reply.state);desiredPrefs=P.prefs(reply.desiredPrefs||s.prefs);expectedRevision=reply.revision??expectedRevision;motionChoice=P.experience(s.prefs).motion;apply();render();await checkPageExperience();}else info(reply.errorHint||'Selection remembered, including motion. Connect your account to verify Premium, then return to ChatGPT.');}catch(e){info(e.message,true);}
   }
+  const LIVING=[['tokyo','Rainy Tokyo Loft','A city window, a desk lamp and an illustrated cat.'],['starship','Starship Journey','A view of space that progresses with your focus timer.'],['train','Cozy Train Journey','Changing countryside outside a quiet train window.']];
+  const MOTION={still:'Still',subtle:'Subtle',playful:'Playful'};
+  // Name the Premium parts of a saved or imported appearance in plain words.
+  function premiumParts(value){
+    const p=P.prefs({...s.prefs,...value}),x=P.experience(p),parts=[];
+    if(x.kind==='living')parts.push((LIVING.find(w=>w[0]===x.id)||[])[1]||'a Living World');
+    else if(x.kind==='companion')parts.push('the Natural Cat companion');
+    else if(ChatDrobeAccess.premiumIds.includes(p.theme))parts.push(C.themeById(p.theme).name+' theme');
+    if(x.motion!=='still')parts.push(MOTION[x.motion]+' motion');
+    if(p.idleMode==='bites')parts.push('Word Bites');
+    return parts.length?parts.join(', '):'Premium effects';
+  }
+  // Explain a Premium requirement in the panel. Account linking opens only from this explicit button.
+  function premiumPrompt(message,world='',target=null){
+    upsell.replaceChildren(el('p',{},message),el('div',{class:'row'},button('Connect account to unlock',()=>{clearUpsell();void openUpgrade(world,target);},'primary'),button('Not now',clearUpsell,'ghost')));
+    upsell.hidden=false;info('Premium required. Your current appearance was not changed.');
+  }
+  function clearUpsell(){upsell.hidden=true;upsell.replaceChildren();}
   function selectExperience(value){
     // Resolve the active world inside the mutation queue: a quick motion click
     // after choosing a new card must change the new world, not restore the old one.
     return enqueueUI(async()=>{
       const selection={...P.experience(s.prefs),...value};
-      if(!access.premium&&ChatDrobeAccess.requiresPremium(C.selectExperience(s.prefs,selection))){await openUpgrade(selection.kind==='theme'?selection.id:'',selection);return false;}
+      if(!access.premium&&ChatDrobeAccess.requiresPremium(C.selectExperience(s.prefs,selection))){
+        if(!('kind' in value)){premiumPrompt(`${MOTION[selection.motion]} motion is part of Premium. Your world stays Still until a verified Premium account is connected.`,'',selection);return false;}
+        await openUpgrade(selection.kind==='theme'?selection.id:'',selection);return false;
+      }
       if(!await saveAction({type:'select-experience',value:selection},true))return false;
       void checkPageExperience();return true;
     });
@@ -86,7 +107,7 @@
     if(DEMO)return 'Panel preview only. Open the installed extension on ChatGPT to check display.';
     if(!pageStatus)return 'Saved locally. Page display not checked.';
     if(pageStatus.state==='paused'&&!pageStatus.visible)return ['Selection saved; the scene is currently hidden.',pageStatus.reason,pageStatus.action].filter(Boolean).join(' ');
-    const lead=({applied:'Theme styling reached the active ChatGPT tab.',displayed:'Displayed on the active ChatGPT tab.',paused:'Visible on the active ChatGPT tab; motion is paused.',blocked:'Selected, but the scene cannot be displayed here.',off:'Styling is paused.',loading:'Selected; waiting for the active ChatGPT tab.',unconfirmed:'Selection saved; page display is not confirmed.'})[pageStatus.state]||'Page display is not confirmed.';
+    const lead=({applied:'Theme styling reached the active ChatGPT tab.',displayed:'Displayed on the active ChatGPT tab.',paused:'Visible on the active ChatGPT tab; motion is paused.',blocked:'Selected, but the scene cannot be displayed here.',partial:'Partially styled on the active ChatGPT tab: ChatGPT’s layout may have changed.',off:'Styling is paused.',loading:'Selected; waiting for the active ChatGPT tab.',unconfirmed:'Selection saved; page display is not confirmed.'})[pageStatus.state]||'Page display is not confirmed.';
     return [lead,pageStatus.reason,pageStatus.action].filter(Boolean).join(' ');
   }
   function drawPageStatus(){const text=pageStatusText();for(const node of shadow.querySelectorAll('[data-page-status]'))if(node.textContent!==text)node.textContent=text;}
@@ -114,7 +135,7 @@
           if(!reply?.ok)throw new Error(reply?.error||'Open a ChatGPT conversation and refresh it after installing this build.');
           const active=P.experience(s.prefs),observed=reply.experience;
           const matches=observed&&observed.kind===active.kind&&observed.id===active.id&&observed.motion===active.motion&&(observed.revision??0)>=expectedRevision;
-          if(matches&&observed.state!=='loading'){pageStatus=observed;drawPageStatus();if(announce)info(pageStatusText(),observed.state==='blocked');return;}
+          if(matches&&observed.state!=='loading'){pageStatus=observed;drawPageStatus();if(announce)info(pageStatusText(),['blocked','partial'].includes(observed.state));return;}
           if(attempt<attempts-1)await new Promise(resolve=>setTimeout(resolve,200));
         }catch(error){if(check!==pageCheck)return;pageStatus={state:'unconfirmed',action:error.message};drawPageStatus();if(announce)info(pageStatusText());return;}
       }
@@ -122,8 +143,8 @@
       pageStatus={state:'unconfirmed',action:'Keep ChatGPT open. Display status updates automatically while this gallery is visible.'};drawPageStatus();if(announce)info(pageStatusText());
     }finally{if(check===pageCheck)schedulePageCheck();}
   }
-  function settings(value,redraw=false){
-    if(!access.premium&&ChatDrobeAccess.requiresPremium(value)){void openUpgrade(value.theme||'',value);render();return Promise.resolve(false);}
+  function settings(value,redraw=false,source='This change'){
+    if(!access.premium&&ChatDrobeAccess.requiresPremium(value)){premiumPrompt(`${source} contains Premium (Plus) settings: ${premiumParts(value)}. Your current appearance was not changed.`,value.theme||'',value);render();return Promise.resolve(false);}
     return mutate({type:'settings',value},redraw);
   }
   async function testerPreview(enabled){
@@ -193,12 +214,13 @@
     return svg;
   }
   const panel=el('section',{class:'panel','aria-label':'ChatDrobe workspace controls'});
+  const upsell=el('div',{class:'upsell',role:'region','aria-label':'Premium required',hidden:true});
   const header=el('header',{class:'head'},el('div',{class:'brandrow'},el('span',{class:'brandmark','aria-hidden':'true'},'◔'),el('span',{class:'brand'},'ChatDrobe'),el('span',{class:'badge'},'PRIVATE BETA'),button('×',()=>setOpen(false),'iconbutton',{'aria-label':'Close ChatDrobe'})),el('p',{class:'tagline'},'Dress your ChatGPT workspace.'));
   const nav=el('nav',{class:'nav','aria-label':'ChatDrobe sections'});
   const body=el('div',{class:'content'});
   const status=el('div',{class:'status',role:'status','aria-live':'polite'},DEMO&&!demoStorage?'Sandbox demo · In-memory storage only':'Free tools stay local · Account linking is optional');
   const pause=button('Pause styling',()=>settings({enabled:!s.prefs.enabled},false));
-  panel.append(header,nav,body,el('footer',{class:'footer'},status,pause));shadow.append(panel);
+  panel.append(header,nav,body,upsell,el('footer',{class:'footer'},status,pause));shadow.append(panel);
   const dock=button('◔ ChatDrobe',()=>setOpen(true),'dock',{'aria-label':'Open ChatDrobe'});shadow.append(dock);
   const scenery=el('div',{class:'decoration','aria-hidden':'true'});if(!SIDE)shadow.prepend(scenery);
   if(SIDE){dock.hidden=true;header.querySelector('.iconbutton')?.remove();const sideStyle=el('style',{},':host{display:block;position:static!important;width:100%;min-height:100vh;}.panel{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;}.dock,.decoration{display:none!important;}.content{padding:18px!important;}.grid{gap:10px!important;}');shadow.append(sideStyle);}
@@ -248,7 +270,12 @@
     if(s.prefs.mode==='chatgpt')body.append(el('p',{class:'tiny'},'Cards preview the system palette; the page follows ChatGPT.'));
     body.append(el('div',{class:'motionChoice',role:'group','aria-label':'Motion'},el('span',{class:'fieldTitle'},'Motion for your selected world'),el('div',{class:'motionOptions'},...[
       ['still','Still'],['subtle','Subtle'],['playful','Playful']
-    ].map(([value,label])=>button(label,()=>selectExperience({motion:value}),'',{'aria-pressed':String(active.motion===value)}))),el('div',{class:'motionMeta'},el('p',{class:'tiny'},`Applied: ${active.motion}. ${active.kind==='theme'?'Subtle and Playful share gentle motion.':'Changes apply immediately.'}`),el('details',{class:'motionHelp'},el('summary',{},'How motion works'),el('p',{class:'tiny'},'Still has no animation. Themes use the same gentle decoration movement for Subtle and Playful. Living Worlds and Natural Cat add idle routines in Playful. Reduced motion and reading activity can pause movement.')))));
+    ].map(([value,label])=>{
+      // Subtle and Playful need Premium; mark them like locked Premium cards before the click.
+      const locked=value!=='still'&&!access.premium,choice=button(label,()=>selectExperience({motion:value}),'',{'aria-pressed':String(active.motion===value),'aria-label':locked?label+' (Premium)':undefined,'data-locked':locked?'true':undefined});
+      if(locked)choice.append(el('span',{class:'lockBadge motionLock','aria-hidden':'true'},'Premium'));
+      return choice;
+    })),el('div',{class:'motionMeta'},el('p',{class:'tiny'},`Applied: ${active.motion}. ${active.kind==='theme'?'Subtle and Playful share gentle motion.':'Changes apply immediately.'}`),el('details',{class:'motionHelp'},el('summary',{},'How motion works'),el('p',{class:'tiny'},'Still has no animation. Themes use the same gentle decoration movement for Subtle and Playful. Living Worlds and Natural Cat add idle routines in Playful. Reduced motion and reading activity can pause movement.')))));
     body.append(el('div',{class:'experienceStatus'},el('p',{'data-page-status':'',role:'status'},pageStatusText()),button('Check display',()=>checkPageExperience(),'ghost')));
     if(['stroll','bites'].includes(s.prefs.idleMode))body.append(el('p',{class:'readingNote'},`Advanced effect selected: ${s.prefs.idleMode==='bites'?'Word Bites':'world routine'}. Choosing a world returns to its motion choice.`));
     body.append(el('div',{class:'tierTabs',role:'group','aria-label':'Theme collection'},
@@ -259,7 +286,7 @@
     body.append(el('div',{class:'filters'},...['All','Themes','Living Worlds','Companion'].map(v=>button(v,()=>{filter=v;render();},'chip',{'aria-pressed':String(filter===v)}))));
     const grid=el('div',{class:'grid'});
     const entries=[...C.THEMES.map(t=>({kind:'theme',id:t.id,theme:t,name:t.name,label:t.label,plan:t.plan,description:t.description})),
-      ...[['tokyo','Rainy Tokyo Loft','A city window, a desk lamp and an illustrated cat.'],['starship','Starship Journey','A view of space that progresses with your focus timer.'],['train','Cozy Train Journey','Changing countryside outside a quiet train window.']].map(([id,name,description])=>({kind:'living',id,theme:C.themeById(C.selectExperience(s.prefs,{kind:'living',id,motion:motionChoice}).theme),name,label:'Living World',plan:'pro',description})),
+      ...LIVING.map(([id,name,description])=>({kind:'living',id,theme:C.themeById(C.selectExperience(s.prefs,{kind:'living',id,motion:motionChoice}).theme),name,label:'Living World',plan:'pro',description})),
       {kind:'companion',id:'cat',theme:{...C.themeById(s.prefs.theme),motif:'cat'},name:'Natural Cat',label:'Companion',plan:'pro',description:'An articulated cat beside your current theme. Still, subtle or playful in one selection.'}];
     for(const entry of entries.filter(t=>(tier==='all'||t.plan===tier)&&(filter==='All'||filter==='Themes'&&t.kind==='theme'||filter==='Living Worlds'&&t.kind==='living'||filter==='Companion'&&t.kind==='companion'))){
       const scheme=P.scheme({...s.prefs,theme:entry.theme.id},{nativeDark:!!window.matchMedia?.('(prefers-color-scheme: dark)').matches,systemDark:!!window.matchMedia?.('(prefers-color-scheme: dark)').matches});
@@ -320,7 +347,7 @@
     body.append(el('hr',{class:'rule'}));
     const name=el('input',{type:'text',maxlength:60,placeholder:'e.g. My writing desk','aria-label':'Workspace name'});
     body.append(field('Save this workspace',name),button('Save workspace',async()=>{if(await mutate({type:'preset-add',id:uid(),name:name.value},true))info('Workspace saved locally.');},'primary'));
-    const list=el('div',{class:'stack'});for(const p of s.presets)list.append(el('div',{class:'saved'},el('div',{class:'savedtitle'},p.name),el('div',{class:'row'},button('Apply',async()=>{if(await settings({...p.prefs,enabled:true},true)){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}),button('Delete',()=>mutate({type:'preset-delete',id:p.id},true),'ghost danger',{'aria-label':`Delete workspace ${p.name}`}))));body.append(list);
+    const list=el('div',{class:'stack'});if(!s.presets.length)list.append(el('p',{class:'empty'},'No saved workspaces yet. Name one above and save it.'));for(const p of s.presets)list.append(el('div',{class:'saved'},el('div',{class:'savedtitle'},p.name),el('div',{class:'row'},button('Apply',async()=>{if(await settings({...p.prefs,enabled:true},true,`The saved workspace “${p.name}”`)){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}),button('Delete',()=>mutate({type:'preset-delete',id:p.id},true),'ghost danger',{'aria-label':`Delete workspace ${p.name}`}))));body.append(list);
     body.append(el('p',{class:'readingNote'},'Reading controls do not change the AI model or its answers. These are comfort preferences, not a medical treatment or an accessibility certification.'));
   }
   function selectControl(label,key,options){const select=el('select',{'aria-label':label,on:{change:e=>settings({[key]:key==='idleSeconds'?Number(e.target.value):e.target.value},key==='companion')}},...options.map(([v,n])=>el('option',{value:v},n)));select.value=String(s.prefs[key]);return field(label,select);}
@@ -391,8 +418,20 @@
     const name=el('input',{type:'text',maxlength:100,placeholder:'e.g. Weekly planning','aria-label':'Shortcut title'});
     const url=el('input',{type:'url',placeholder:'https://chatgpt.com/c/…','aria-label':'Chat URL'});
     const tagInput=el('input',{type:'text',maxlength:40,placeholder:'e.g. Work, Study','aria-label':'Shortcut tag'});
-    body.append(field('Shortcut name',name),field('Paste a saved chat URL',url),field('Tag',tagInput),button('Save shortcut',()=>mutate({type:'bookmark-add',id:uid(),title:name.value,url:url.value,tag:tagInput.value},true),'primary'),el('p',{class:'readingNote'},'Manual local bookmarks only. No account-wide indexing or conversation downloads. Opening a shortcut navigates this tab.'));
-    const list=el('div',{class:'stack'});for(const b of s.bookmarks)list.append(el('div',{class:'saved'},el('a',{href:b.url,rel:'noreferrer'},b.title),el('p',{class:'tiny'},b.tag||'Untagged'),button('Delete',()=>mutate({type:'bookmark-delete',id:b.id},true),'ghost danger',{'aria-label':`Delete shortcut ${b.title}`})));body.append(list);
+    body.append(field('Shortcut name',name),field('Paste a saved chat URL',url),field('Tag',tagInput),button('Save shortcut',()=>mutate({type:'bookmark-add',id:uid(),title:name.value,url:url.value,tag:tagInput.value},true),'primary'),el('p',{class:'readingNote'},'Manual local bookmarks only. No account-wide indexing or conversation downloads. Opening a shortcut loads it in your active ChatGPT tab, or a new tab when ChatGPT is not active.'));
+    const list=el('div',{class:'stack'});if(!s.bookmarks.length)list.append(el('p',{class:'empty'},'No saved shortcuts yet. Paste a chat URL above.'));for(const b of s.bookmarks)list.append(el('div',{class:'saved'},el('a',{href:b.url,rel:'noreferrer',on:{click:e=>{e.preventDefault();void openShortcut(b.url);}}},b.title),el('p',{class:'tiny'},b.tag||'Untagged'),button('Delete',()=>mutate({type:'bookmark-delete',id:b.id},true),'ghost danger',{'aria-label':`Delete shortcut ${b.title}`})));body.append(list);
+  }
+  // A plain link would navigate the side panel itself. Open the chat where the user reads ChatGPT.
+  async function openShortcut(raw){
+    const url=C.safeChatURL(raw);
+    if(!url){info('This shortcut is not a ChatGPT conversation link.',true);return;}
+    if(DEMO){window.open(url,'_blank','noopener,noreferrer');return;}
+    try{
+      const [active]=await chrome.tabs.query({active:true,currentWindow:true});
+      if(Number.isInteger(active?.id)&&typeof active.url==='string'&&active.url.startsWith('https://chatgpt.com/'))await chrome.tabs.update(active.id,{url});
+      else await chrome.tabs.create({url});
+      info('Opened in ChatGPT.');
+    }catch{info('Could not open this shortcut. Open ChatGPT and try again.',true);}
   }
   function renderTimer(){
     body.append(el('div',{class:'timer'},el('p',{class:'tiny'},'ONE THING AT A TIME'),el('div',{class:'clock','data-clock':'true','aria-label':'Focus time remaining'},'25:00'),el('p',{class:'tiny','data-timer-label':'true'},'Choose a session below.'),el('div',{class:'row'},button('25 min',()=>mutate({type:'timer',value:Date.now()+25*60*1000})),button('5 min',()=>mutate({type:'timer',value:Date.now()+5*60*1000})),button('Reset',()=>mutate({type:'timer',value:0})))));
@@ -412,14 +451,14 @@
     body.append(...title('AN INDEPENDENT PROJECT','Your local workspace.','Themes, reading controls and tools, with optional Premium scenes and companions.'));
     const version=!DEMO&&chrome.runtime.getManifest?chrome.runtime.getManifest().version:'preview';
     body.append(el('div',{class:'callout'},el('strong',{},'Sandbox build · '+version),'Free mode is the default. Premium unlocks from a linked account with a verified test subscription or current administrator access. Admin Premium is complimentary; no live payments or tester override.'));
-    body.append(el('div',{class:'two'},el('div',{class:'plan'},el('h3',{},'Free'),el('div',{class:'price'},'$0'),el('p',{},'No subscription required'),el('div',{class:'bulletline'},'11 original starter worlds'),el('div',{class:'bulletline'},'All reading controls'),el('div',{class:'bulletline'},'50 prompts · 25 shortcuts'),el('div',{class:'bulletline'},'Notes + focus timer')),el('div',{class:'plan'},el('h3',{},'Premium / Plus'),el('div',{class:'price'},'$29/year'),el('p',{},'Annual plan · sandbox testing only'),el('div',{class:'bulletline'},'Full premium world library'),el('div',{class:'bulletline'},'Idle companions + Word Bites'),el('div',{class:'bulletline'},'Living rooms + weather + journeys'),el('div',{class:'bulletline'},'Three Living environments'))));
+    body.append(el('div',{class:'two'},el('div',{class:'plan'},el('h3',{},'Free'),el('div',{class:'price'},'$0'),el('p',{},'No subscription required'),el('div',{class:'bulletline'},'11 original starter worlds'),el('div',{class:'bulletline'},'All reading controls'),el('div',{class:'bulletline'},'Saved prompts, chat shortcuts + workspaces'),el('div',{class:'bulletline'},'Notes + focus timer')),el('div',{class:'plan'},el('h3',{},'Premium / Plus'),el('div',{class:'price'},'$29/year'),el('p',{},'Annual plan · sandbox testing only'),el('div',{class:'bulletline'},'Full premium world library'),el('div',{class:'bulletline'},'Idle companions + Word Bites'),el('div',{class:'bulletline'},'Living rooms + weather + journeys'),el('div',{class:'bulletline'},'Three Living environments'))));
     body.append(el('p',{class:'readingNote'},'Cross-device sync is not included. Each browser profile keeps its own local data.'));
     if(!access.premium)body.append(button('Explore Premium',()=>openUpgrade(),'primary'));
     const siteLinks=ChatDrobeAccess.websiteLinks();
-    body.append(el('div',{class:'row'},...Object.entries({home:'ChatDrobe website ↗',premium:'Premium details ↗',help:'Help ↗'}).filter(([name])=>siteLinks[name]).map(([name,label])=>el('a',{href:siteLinks[name],target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer'},label))));
+    body.append(el('div',{class:'row'},...Object.entries({home:'ChatDrobe website ↗',premium:'Premium details ↗',help:'Help ↗',privacy:'Privacy ↗'}).filter(([name])=>siteLinks[name]).map(([name,label])=>el('a',{href:siteLinks[name],target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer'},label))));
     if(ChatDrobeCommerceConfig.channel==='private-beta'&&ChatDrobeCommerceConfig.allowTesterPreview)body.append(el('div',{class:'callout'},el('strong',{},'Private testing only'),el('p',{},'This deliberately bypasses payment for this test package. It does not claim a purchase and is not enabled by appearance imports.'),button(access.testerPreview?'Turn off tester preview':'Enable private tester preview',()=>testerPreview(!access.testerPreview),'ghost')));
     body.append(el('hr',{class:'rule'}),el('h2',{class:'savedtitle'},'Your appearance, portable'));
-    const file=el('input',{type:'file',accept:'.json,application/json','aria-label':'Import appearance JSON',on:{change:async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>10000)throw new Error('Choose a JSON file smaller than 10 KB.');const prefs=C.importAppearance(await f.text());if(await settings(prefs,true)){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}catch(err){info(err.message,true);}}}});
+    const file=el('input',{type:'file',accept:'.json,application/json','aria-label':'Import appearance JSON',on:{change:async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>10000)throw new Error('Choose a JSON file smaller than 10 KB.');const prefs=C.importAppearance(await f.text());if(await settings(prefs,true,'This appearance file')){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}catch(err){info(err.message,true);}}}});
     body.append(button('Export appearance JSON',downloadAppearance),field('Import appearance',file),el('p',{class:'tiny'},'Only validated appearance settings. No scripts, images, prompts, notes, or payment status. Importing or applying a saved workspace never grants Word Bites permission.'));
     body.append(button('Export local data backup',()=>{
       if(!window.confirm('This backup includes your saved notes, prompts and chat shortcuts. Save it privately; do not upload it to public bug reports.'))return;

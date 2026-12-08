@@ -1,7 +1,11 @@
 /* Upgrade information only; user-initiated website links do not grant access. */
 'use strict';
-const worlds={starlit:'Starlit Cat',reactor:'Mecha Reactor',sentinel:'Neon Sentinel',arcade:'Retro Arcade'};
+// Premium: four static themes, three Living Worlds and the natural cat companion,
+// each with Still, Subtle or Playful motion.
+const worlds={starlit:'Starlit Cat',reactor:'Mecha Reactor',sentinel:'Neon Sentinel',arcade:'Retro Arcade',tokyo:'Rainy Tokyo Loft',train:'Cozy Train Journey',starship:'Starship Journey',cat:'The natural cat companion'};
 const selected=worlds[new URLSearchParams(location.search).get('world')];
+const collection=document.getElementById('collection');
+if(collection)collection.textContent='Starlit Cat, Mecha Reactor, Neon Sentinel and Retro Arcade; the Living Worlds Rainy Tokyo Loft, Cozy Train Journey and Starship Journey; and the natural cat companion. Living Worlds and the cat offer Still, Subtle or Playful motion.';
 if(selected)document.getElementById('selected').textContent=selected+' is part of Premium. Your current appearance has not been changed.';
 document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedAnnualUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ year'}));
 const links=ChatDrobeAccess.websiteLinks();
