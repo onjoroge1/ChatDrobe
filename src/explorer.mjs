@@ -33,8 +33,5 @@ export function explorerContent(html,route,themes){
   const details=`<section class="world-behavior notice-box"><h2>${name}</h2><p>${description}</p><p>The light/dark world is Free. Its routine is a Premium feature in extension <strong>${extensionVersion}</strong>. Select this theme in Worlds, open <strong>Advanced effects</strong>, then choose <strong>${action}</strong>. This optional routine has a separate start action; the primary Subtle and Playful choices use gentle decorative motion for static themes. Use Check display to inspect the current page status. Premium requires verified account access.</p><p>Motion starts only after you enable it and become idle. These new routines use clear page margins, skip narrow layouts, stop on input, and do not inspect message text. Static appearance files never enable motion or grant Premium access.</p></section>`;
   html=html.replace('<section class="section"><h2>Another change',details+'<section class="section"><h2>Another change');
  }
- if(route==='/privacy/'){
-  html=html.replace('Beta 0.2.0 does not collect or transmit conversation bodies.', 'The extension does not transmit conversation bodies. Standard themes and the three Explorer routines do not inspect message text. Word Bites is a separate explicit opt-in that examines a bounded amount of visible assistant text locally, without saving or transmitting it.');
- }
  return html;
 }

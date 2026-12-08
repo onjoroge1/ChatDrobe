@@ -50,3 +50,29 @@ test('real HTTP: an exhausted untrusted-client quota leaves another client and t
  const result=await f.post(healthy,'203.0.113.2');assert.equal(result.status,200);assert.deepEqual(await result.json(),{linked:false,pending:true});
  assert.equal(f.lookups,121);assert.equal(f.calls.filter(x=>x==='device-api-global').length,1);
 });
+
+test('real HTTP: extension CORS uses the BILLING_EXTENSION_IDS allowlist, not any chrome-extension origin',async t=>{
+ const allowedId='a'.repeat(32),otherId='b'.repeat(32);
+ const runtime=async()=>{throw Error('runtime must not be reached for a rejected origin');};
+ const server=http.createServer(createExtensionHandler(runtime,{extensionIds:[allowedId]}));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const base='http://127.0.0.1:'+server.address().port+'/api/extension?action=poll';
+ for(const method of ['OPTIONS','POST']){
+  const denied=await fetch(base,{method,headers:{origin:'chrome-extension://'+otherId,'content-type':'application/json'},body:method==='POST'?'{}':undefined});
+  assert.equal(denied.status,403);assert.equal(denied.headers.get('access-control-allow-origin'),null);assert.equal((await denied.json()).error.code,'ORIGIN');
+ }
+ const preflight=await fetch(base,{method:'OPTIONS',headers:{origin:'chrome-extension://'+allowedId}});
+ assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),'chrome-extension://'+allowedId);
+});
+
+test('extension CORS allowlist defaults to BILLING_EXTENSION_IDS and fails closed when it is unset',async t=>{
+ const {extensionAllowlist}=await import('../security.mjs');
+ assert.deepEqual(extensionAllowlist({}),[]);
+ assert.deepEqual(extensionAllowlist({BILLING_EXTENSION_IDS:'a'.repeat(32)+',not-an-id,'+'c'.repeat(32)}),['a'.repeat(32),'c'.repeat(32)]);
+ const previous=process.env.BILLING_EXTENSION_IDS;delete process.env.BILLING_EXTENSION_IDS;
+ t.after(()=>{if(previous===undefined)delete process.env.BILLING_EXTENSION_IDS;else process.env.BILLING_EXTENSION_IDS=previous;});
+ const server=http.createServer(createExtensionHandler(async()=>{throw Error('unreachable');}));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const r=await fetch('http://127.0.0.1:'+server.address().port+'/api/extension?action=poll',{method:'OPTIONS',headers:{origin:'chrome-extension://'+'a'.repeat(32)}});
+ assert.equal(r.status,403);assert.equal(r.headers.get('access-control-allow-origin'),null);await r.text();
+});

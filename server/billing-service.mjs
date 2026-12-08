@@ -5,9 +5,11 @@ const objectId = value => typeof value === 'string' ? value : value?.id;
 const validInstall = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const terminal = ['canceled', 'incomplete_expired'];
 const worlds = new Set(['mooncat','circuit','comic','aurora','paper','midnight','forest','ocean','starlit','reactor','sentinel','arcade','rally','bridge','observatory']);
-const supportedEvents = new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired',
+/** Single source of truth: the webhook handles exactly these events, and setup requires the endpoint to send all of them. */
+export const SUPPORTED_EVENTS = Object.freeze(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired',
   'customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed',
   'charge.refunded','charge.dispute.created','charge.dispute.closed']);
+const supportedEvents = new Set(SUPPORTED_EVENTS);
 const CHECKOUT_REQUEST_VERSION = 2;
 const CHECKOUT_RETRY_WINDOW = 23 * 3600;
 

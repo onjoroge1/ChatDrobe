@@ -1,7 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {layout,home,catalog,world,documents,documentPage} from '../src/render.mjs';
 import {enhance} from '../src/enhance.mjs';import {finalizeSite} from '../src/release.mjs';
-import {injectHome,upgradeLegacyCopy,featuresPage,premiumPage,pricingPage,marketingPage} from '../src/product.mjs';
+import {injectHome,upgradeLegacyCopy,featuresPage,premiumPage,pricingPage} from '../src/product.mjs';
 import {livingWorldsShowcase} from '../src/living-worlds.mjs';import {livingPreview} from '../src/living-collection.mjs';import {writeLivingAssets} from './living-assets.mjs';
 import {buildContext,verifyBuildOutput} from './build-contract.mjs';import {accountPages} from '../src/accounts-pages.mjs';import {protectAccountPages,accountPageCopy} from './accounts-build.mjs';
 const context=buildContext(path.dirname(path.dirname(fileURLToPath(import.meta.url)))),{root,output}=context;
@@ -30,9 +30,9 @@ page('/features/','Features',featuresPage(themes),'Explore Free themes and Plus 
 page('/premium/','ChatDrobe Plus — Living Worlds',premiumPage(themes),'Meet Rainy Tokyo Loft, Starship Journey and Cozy Train Journey. Plus includes all static themes and three Living environments; checkout is not enabled yet.');
 page('/pricing/','Free vs Plus',pricingPage(themes,config),`ChatDrobe Plus is $${config.plusAnnualUsd}/year. Compare static themes, Living Worlds and local tools. Live checkout is not enabled yet.`);
 page('/living-worlds/','Living Worlds — Tokyo, Starship and Train',livingWorldsShowcase(),'Explore the three Living environments in the private extension build: Rainy Tokyo Loft, Starship Journey and Cozy Train Journey.');
-page('/go-to-market/','Launch strategy',marketingPage(),'ChatDrobe launch positioning for its private beta: Living environments, original static themes and practical workspace tools.');
+// Internal launch positioning lives in docs/GO-TO-MARKET.md and is intentionally not published.
 for(const[route,doc]of Object.entries(accountPages()))page(route,doc.title,doc.body,'Manage your verified ChatDrobe account, subscription status and secure sign-in. No private account data is included in this page.');
 write('404.html',upgradeLegacyCopy(layout({title:'This world is not here',body:documentPage('A wrong turn, not a dead end.','<p>The page could not be found. <a href="/themes/">Find a theme</a> or <a href="/">go home</a>.'),path:'/404/',config}),themes));
 const release=finalizeSite(output,config,routes);protectAccountPages(output);
-write('build-manifest.json',JSON.stringify({websiteVersion:'0.6.0',extensionVersion:config.extensionVersion,routes,themes:themes.length},null,2)+'\n');verifyBuildOutput(output);
+write('build-manifest.json',JSON.stringify({websiteVersion:read('package.json').version,extensionVersion:config.extensionVersion,routes,themes:themes.length},null,2)+'\n');verifyBuildOutput(output);
 console.log(`[build] Verified deployable output at ${output}`);console.log(`Built ${routes.length} pages and ${themes.length} appearance files. Indexing: ${release.indexable?'enabled':'disabled'}.`);
