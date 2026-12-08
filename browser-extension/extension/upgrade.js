@@ -5,7 +5,7 @@
 const worlds={starlit:'Starlit Cat',reactor:'Mecha Reactor',sentinel:'Neon Sentinel',arcade:'Retro Arcade',tokyo:'Rainy Tokyo Loft',train:'Cozy Train Journey',starship:'Starship Journey',cat:'The natural cat companion'};
 const selected=worlds[new URLSearchParams(location.search).get('world')];
 const collection=document.getElementById('collection');
-if(collection)collection.textContent='Starlit Cat, Mecha Reactor, Neon Sentinel and Retro Arcade; the Living Worlds Rainy Tokyo Loft, Cozy Train Journey and Starship Journey; and the natural cat companion. Living Worlds and the cat offer Still, Subtle or Playful motion.';
+if(collection)collection.textContent='Living Worlds and the natural cat companion offer Still, Subtle or Playful motion. If Premium ends, ChatGPT returns to a Free appearance and your notes and saved preferences stay.';
 if(selected)document.getElementById('selected').textContent=selected+' is part of Premium. Your current appearance has not been changed.';
 document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedAnnualUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ year, proposed'}));
 const links=ChatDrobeAccess.websiteLinks();
@@ -22,7 +22,8 @@ for(const node of document.querySelectorAll('[data-site-link]')){
 document.getElementById('checkout').disabled=false;
 document.getElementById('checkout').textContent='Sign in / manage access';
 document.getElementById('status').textContent='Connect your account. Verified subscribers and administrators receive Premium without a second purchase.';
-document.getElementById('checkout').addEventListener('click',async()=>{const r=await chrome.runtime.sendMessage({scope:'mooddock',kind:'open-account'});if(!r?.ok)document.getElementById('status').textContent=r?.error||'Unable to open account.';});
+async function openAccount(){const r=await chrome.runtime.sendMessage({scope:'mooddock',kind:'open-account'});if(!r?.ok)document.getElementById('status').textContent=r?.error||'Unable to open account.';}
+for(const node of [document.getElementById('checkout'),...document.querySelectorAll('[data-account]')])node.addEventListener('click',openAccount);
 
 // Legacy upgrade links remain safe, but are no longer the normal selection path.
 chrome.runtime.sendMessage({scope:'mooddock',kind:'billing-status'}).then(r=>{if(r?.ok&&r.billing?.premium)location.replace(chrome.runtime.getURL('account.html'));}).catch(()=>{});
