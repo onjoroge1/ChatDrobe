@@ -55,6 +55,12 @@ with sync_playwright() as p:
  page.evaluate("""async()=>{const {createEnvironment}=await import('/extension/living/engine.mjs');window.env=createEnvironment(document,window);window.adapter=ChatDrobeAdapter.create(document);window.applyRoom=(p={},f=null)=>{window.roomPrefs={...ChatDrobePrefs.prefs({livingEnabled:true,livingWorld:'tokyo',livingView:'full',width:740,...p}),livingCompanionOnly:p.livingCompanionOnly===true};adapter.apply({...roomPrefs,decoration:false,motion:false});env.configure(roomPrefs,f);};}""")
  original=page.locator('.markdown').inner_html();draft=page.locator('#prompt-textarea').inner_html();warning=page.locator('[data-testid="composer-footer"]').inner_text()
  page.evaluate('applyRoom({livingMotion:true})');room=page.locator('#chatdrobe-environment').locator('.room')
+ # Real ChatGPT keeps a centered ~768px composer; the fixture's stretches, so pin it for this check only.
+ page.evaluate("()=>{const s=document.createElement('style');s.id='centered-composer';s.textContent='html[data-md-enabled=\"true\"] #thread-bottom-container#thread-bottom-container #composer-background#composer-background{max-width:768px!important}';document.head.append(s);applyRoom({livingMotion:true});}")
+ page.clock.run_for(1000);habitat=page.evaluate("()=>{const l=env.diagnostics().layout,h=document.querySelector('#chatdrobe-environment').shadowRoot.querySelector('.companion-habitat');return {view:l.view,margin:Math.max(l.width-l.cutRight,l.cutLeft),width:h&&h.getBoundingClientRect().width,fade:Math.max(l.fadeLeft||0,l.fadeRight||0)}}")
+ assert habitat['view']=='full' and habitat['fade']>0 and abs(habitat['width']-min(280,habitat['margin']-16))<1,habitat
+ page.evaluate("()=>{document.getElementById('centered-composer').remove();applyRoom({livingMotion:true});}")
+ passed('Full-view fade softens the margin edge without shrinking the companion habitat')
  expect(room.locator('.caption')).to_have_count(0);expect(room).to_have_attribute('data-motion','false')
  page.clock.fast_forward(45001);expect(room).to_have_attribute('data-pose','look')
  assert page.evaluate('env.diagnostics().companion.animations')>0

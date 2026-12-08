@@ -84,10 +84,15 @@ export function placement(main,composer,width,view,viewport,reading=null,clearan
  }
  const compact=gap<128||height<160;
  if(view==='portal'||compact){
-  const w=Math.min(300,gap-16),h=Math.min(235,height,w*.72+22);
+  // Narrow margins get a portrait card so the scene reads as a window, not a thumbnail.
+  const w=Math.min(300,gap-16),h=w<220?Math.min(height,Math.round(w*1.45),320):Math.min(235,height,w*.72+22);
   return {visible:true,left:right-safeRight>=safeLeft-left?safeRight+8:left+8,top:bottom-h,width:w,height:h,view:'portal',requestedView:view,compact,measured};
  }
- return {visible:true,left,top,width:right-left,height,view,compact:false,measured,cutLeft:Math.max(0,safeLeft-left),cutRight:Math.min(right-left,safeRight-left)};
+ // Full view fades into the margins toward the protected band instead of ending in a hard cut;
+ // the band itself stays fully transparent.
+ const cutLeft=Math.max(0,safeLeft-left),cutRight=Math.min(right-left,safeRight-left);
+ const fadeLeft=Math.min(96,Math.round(cutLeft*.3)),fadeRight=Math.min(96,Math.round((right-left-cutRight)*.3));
+ return {visible:true,left,top,width:right-left,height,view,compact:false,measured,cutLeft,cutRight,fadeLeft,fadeRight};
 }
 
 /* An optional narrow-layout portal uses a measured empty band, never guessed header
