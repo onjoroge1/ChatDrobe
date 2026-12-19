@@ -1,6 +1,6 @@
 import {validateWorld} from './model.mjs';
 import {createSvgArt} from './art/svg-art.mjs';
-import {INTERIOR_ART} from './art/interior-art.mjs';
+import {INTERIOR_ART,chapterArt} from './art/interior-art.mjs';
 /* Bundled vector layer vocabulary. No innerHTML, external assets, canvas loop or script rules. */
 const NS='http://www.w3.org/2000/svg';
 function svgNode(doc,tag,attrs={},children=[]){const n=doc.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));n.append(...children);return n;}
@@ -42,6 +42,10 @@ export function createScene(doc,definition){
  const root=n('svg',{viewBox:'0 0 1000 660',preserveAspectRatio:'xMidYMid slice','aria-hidden':'true'});
  // SVG IDs are scoped to a dedicated ShadowRoot in both extension and website mounts.
  const defs=n('defs',{},n('linearGradient',{id:'cd-sky',x1:0,y1:0,x2:0,y2:1},n('stop',{offset:0,'stop-color':'var(--sky)'}),n('stop',{offset:1,'stop-color':'var(--sky-low)'})),n('clipPath',{id:'cd-view'},n('rect',{x:38,y:28,width:924,height:445,rx:w.id==='starship'?95:22})),n('clipPath',{id:'cd-planet'},n('circle',{cx:735,cy:184,r:99})));
+ // Subtle edge shading stays inside the window, below the opaque frame and controls.
+ defs.append(n('radialGradient',{id:'cd-glass',cx:'49%',cy:'41%',r:'72%'},
+  n('stop',{offset:'.45','stop-color':'#162439','stop-opacity':0}),
+  n('stop',{offset:'1','stop-color':'#101628','stop-opacity':.38})));
  root.append(defs,n('rect',{width:1000,height:660,fill:'var(--wall)'}));
  const view=n('g',{'clip-path':'url(#cd-view)'});root.append(view);
  const front=n('g');
@@ -54,7 +58,7 @@ export function createScene(doc,definition){
   const far=n('g',{fill:'var(--far)'}),near=n('g',{fill:'var(--near)'}),lights=n('g',{class:'windows',fill:'#ffd99c'});
   for(let i=0;i<12;i++){const x=15+i*85,h=90+((i*47)%160);far.append(n('rect',{x,y:358-h,width:69,height:h+88,rx:3}));}
   for(let i=0;i<9;i++){const x=10+i*124,h=75+(i*31%110);near.append(n('rect',{x,y:405-h,width:100,height:h+52,rx:4}));for(let a=0;a<4;a++)for(let b=0;b<3;b++)if((a+b+i)%3!==0)lights.append(n('rect',{x:x+13+b*27,y:413-h+a*24,width:13,height:10,rx:1}));}
-  near.append(n('path',{d:'M400 406 L428 210 L435 210 L464 406 M419 302 L446 302 M414 340 L453 340',fill:'none',stroke:'#925b68','stroke-width':6}),n('rect',{x:320,y:250,width:42,height:87,rx:4,fill:'#b66a80'}));
+
   g.append(far,near,lights,n('path',{d:'M0 432H1000',stroke:'#b8c8ce','stroke-width':5}));
  }
  if(kind==='traffic'){g.classList.add('traffic');g.append(n('rect',{x:130,y:428,width:85,height:17,rx:7,fill:'#e5ad85'}),n('rect',{x:147,y:420,width:44,height:16,rx:6,fill:'#455d70'}),n('circle',{cx:152,cy:447,r:7,fill:'#223348'}),n('circle',{cx:196,cy:447,r:7,fill:'#223348'}));}
@@ -64,7 +68,7 @@ export function createScene(doc,definition){
   const earth=n('g',{'clip-path':'url(#cd-planet)'});earth.append(n('path',{class:'continents planet-turn',d:'M660 99 L690 122 L720 116 L745 140 L720 160 L703 184 L677 187 L657 172Z M738 178 L774 163 L803 182 L818 215 L784 230 L766 209 L742 221 L730 201Z M692 218 L731 225 L738 259 L720 285 L697 264Z',fill:'#c8ded0'}));const craters=n('g',{class:'moon-craters',fill:'#8f9da5',opacity:.55});for(let i=0;i<8;i++)craters.append(n('circle',{cx:665+i*21,cy:126+(i*33)%119,r:6+(i*7)%17}));earth.append(craters,n('g',{class:'jupiter-bands',stroke:'#a87860','stroke-width':14,opacity:.65},n('path',{d:'M621 129Q731 152 846 129 M620 165Q726 188 846 168 M620 219Q731 243 846 217 M625 260Q723 267 840 251',fill:'none'})));g.append(earth);const rocks=n('g',{class:'asteroids',fill:'#a59b90'});for(let i=0;i<11;i++){const x=78+i*77,y=107+(i*61)%237;rocks.append(n('path',{d:`M${x} ${y}l13 -9l18 9l-3 16l-19 8l-14 -10Z`,opacity:.5+(i%3)*.2}));}g.append(rocks);
  }
  if(kind==='craft'){g.classList.add('craft');g.append(n('path',{d:'M154 134 L196 123 L228 136 L195 142Z',fill:'#e6eff3'}),n('path',{d:'M187 133 L169 115 L200 131 M187 138 L173 151 L201 138',fill:'#c1b28f'}));}
- if(kind==='mountains'){g.classList.add('mountains');g.append(n('path',{d:'M0 326L97 257L192 293L351 114L462 259L571 224L718 93L879 303L1000 192V485H0Z',fill:'var(--far)'}),n('path',{d:'M285 187L351 114L410 189L371 171L350 180L333 163Z M655 173L718 93L780 176L745 151L722 159L700 139Z',fill:'#e7efec'}));}
+ if(kind==='mountains'){g.classList.add('mountains');g.append(n('path',{d:'M0 326L69 230L105 249L199 134L298 288L351 114L462 259L571 224L718 93L784 178L821 156L951 308L1000 192V485H0Z',fill:'var(--far)'}),n('path',{d:'M154 189L199 134L240 198L208 177L198 188L180 171Z M304 187L351 114L410 189L371 171L350 180L333 163Z M655 173L718 93L780 176L745 151L722 159L700 139Z',fill:'#e7efec'}));}
  if(kind==='landscape'){g.classList.add('landscape-move');g.append(n('path',{d:'M-100 376Q83 270 275 367T585 350T893 363T1210 333V512H-100Z',fill:'var(--grass)'}),n('path',{d:'M-100 444Q155 343 368 432T704 419T1110 385V507H-100Z',fill:'var(--field)'}));for(let i=0;i<12;i++){const x=-60+i*103;g.append(n('path',{d:`M${x} 430l17 -69l18 69Z`,fill:'var(--near)'}));}g.append(n('path',{d:'M250 399h67v45h-67Z',fill:'#c48870'}),n('path',{d:'M238 400l47-34l45 34Z',fill:'#596c69'}));}
  if(kind==='rails'){g.append(n('path',{d:'M0 464H1000 M0 470H1000',stroke:'#81928b','stroke-width':3}));}
  if(kind==='window'){g.append(n('rect',{x:30,y:20,width:940,height:462,rx:w.id==='starship'?105:26,fill:'none',stroke:'var(--frame)','stroke-width':15}),n('rect',{x:42,y:32,width:916,height:437,rx:w.id==='starship'?88:17,fill:'none',stroke:'var(--pane)','stroke-width':4}));if(w.id!=='starship')g.append(n('path',{d:'M335 30V478 M667 30V478',stroke:'var(--frame)','stroke-width':10}));}
@@ -79,11 +83,30 @@ export function createScene(doc,definition){
  return g;
  }
  for(const kind of w.layers){if(['window','desk','lamp','cat','console','drone','carriage'].includes(kind))front.append(layer(kind));else view.append(layer(kind));}
+ const chapter=n('g',{'data-layer':'chapter'});view.append(chapter);
+ let previousStage=-1;
+ // Compound paths keep the same rain and snow silhouettes without per-drop nodes.
  const rain=n('g',{class:'weather rain'}),snow=n('g',{class:'weather snow'});
- for(let i=0;i<22;i++){const x=42+i*43,y=35+(i*97)%410;rain.append(n('path',{d:`M${x} ${y}l-13 42 M${x+18} ${y+73}l-8 25`}));snow.append(n('circle',{cx:x,cy:y,r:2+i%3}));}
+ let streaks='',flakes='';
+ for(let i=0;i<22;i++){
+  const x=42+i*43,y=35+(i*97)%410,r=2+i%3;
+  streaks+=`M${x} ${y}l-13 42 M${x+18} ${y+73}l-8 25`;
+  flakes+=`M${x-r} ${y}a${r} ${r} 0 1 0 ${r*2} 0a${r} ${r} 0 1 0 -${r*2} 0Z`;
+ }
+ rain.append(n('path',{d:streaks}));snow.append(n('path',{d:flakes}));
  view.append(rain,snow,n('g',{class:'weather fog'},n('ellipse',{cx:400,cy:370,rx:680,ry:85}),n('ellipse',{cx:630,cy:237,rx:530,ry:45})),n('g',{class:'weather aurora'},n('path',{d:'M-80 179Q169 10 368 139T699 120T1080 128'})));
+ view.append(n('rect',{width:1000,height:480,fill:'url(#cd-glass)'}));
+ if(w.id!=='starship'){
+  view.append(n('path',{d:'M80 28H146L38 249V113ZM163 28H178L38 310V280ZM913 28H945L718 475H686Z',fill:'#fff',opacity:.075}));
+ }
  root.append(front);room.append(root);
  const caption=doc.createElement('div');caption.className='caption';const label=doc.createElement('span');label.textContent=w.name;
  const phase=doc.createElement('span');phase.className='phase';const arrived=doc.createElement('span');arrived.className='arrival';arrived.textContent='Session complete';caption.append(label,phase,arrived);room.append(caption);
- let last='';return {element:room,update(s){const key=JSON.stringify(s);if(key===last)return;last=key;for(const[k,v]of Object.entries(s))if(k!=='label')room.dataset[k]=String(v);phase.textContent=s.label||w.stages[0];},nodeCount:()=>room.querySelectorAll('*').length};
+ let last='';return {element:room,update(s){const key=JSON.stringify(s);if(key===last)return;last=key;
+ const stage=s.stage??0;
+ if(stage!==previousStage){
+  chapter.replaceChildren(createSvgArt(doc,chapterArt(w.id,stage)));
+  previousStage=stage;
+ }
+ for(const[k,v]of Object.entries(s))if(k!=='label')room.dataset[k]=String(v);phase.textContent=s.label||w.stages[0];},nodeCount:()=>room.querySelectorAll('*').length};
 }

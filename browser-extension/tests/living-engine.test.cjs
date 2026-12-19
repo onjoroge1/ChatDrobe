@@ -7,6 +7,7 @@ async function fixture(){
   constructor(tag='div'){this.tag=tag;this.children=[];this.attrs={};this.style={};this.dataset={};this.classList={add:()=>{}};this.hidden=false;}
   setAttribute(k,v){this.attrs[k]=String(v);}
   append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
+  replaceChildren(...nodes){for(const child of this.children)child.parent=null;this.children=[];this.append(...nodes);}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);}
   contains(node){return node===this||this.children.some(child=>child.contains?.(node));}
   attachShadow(){return this.shadow=new Element('shadow');}

@@ -109,6 +109,7 @@ try:
                     for stage,progress in enumerate(points):
                         page.get_by_label('Journey progress').fill(progress)
                         expect(room).to_have_attribute('data-stage',str(stage))
+                        expect(room.locator('[data-chapter-art]')).to_have_attribute('data-chapter-art',f'{world}-{stage}')
                         page.get_by_label('Lighting',exact=True).select_option(light)
                         expect(room).to_have_attribute('data-light',light)
                         if world=='starship':

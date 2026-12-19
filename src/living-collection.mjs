@@ -1,12 +1,12 @@
 import {extensionVersion} from './product-release.mjs';
-import {staticCatArt,staticWorldProps,staticInteriorArt} from './living-static-art.mjs';
+import {staticCatArt,staticWorldProps,staticInteriorArt,staticChapter} from './living-static-art.mjs';
 /* Static illustrations remain available without JavaScript. Visible previews load
  * the canonical extension renderer in Still mode; movement remains opt-in. */
 import {WORLDS} from '../browser-extension/extension/living/model.mjs';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 export const livingCollection=Object.freeze([
- {id:'tokyo',name:'Rainy Tokyo Loft',tag:'A room above the city',description:'A warm desk, a sleepy cat and a city beyond the glass. Add rain, snow or fog, then settle into your own quiet corner.',detail:'Choose morning, golden hour or night. The lamp and companion can react to supported session events when you explicitly enable activity reactions.',features:['Rain, snow and fog','Day / golden hour / night','Optional lamp and cat reactions']},
- {id:'starship',name:'Starship Journey',tag:'A little further with every session',description:'A planet-facing command deck for your next big idea. Let a focus session carry the view from Earth orbit toward deep space.',detail:'Five journey chapters move through Earth, the Moon, an asteroid passage, Jupiter and deep space. Choose a clear viewport or aurora; the drone and terminal are optional companions.',features:['Five focus-journey chapters','Clear or aurora atmosphere','Optional drone and terminal reactions']},
+ {id:'tokyo',name:'Rainy Tokyo Loft',tag:'A room above the city',description:'Watch a commuter train pass the tower as daylight fades and windows glow above a rainy street. Add rain, snow or fog, then settle into your own quiet corner.',detail:'Choose morning, golden hour or night. The lamp and companion can react to supported session events when you explicitly enable activity reactions.',features:['Rain, snow and fog','Day / golden hour / night','Optional lamp and cat reactions']},
+ {id:'starship',name:'Starship Journey',tag:'A little further with every session',description:'Travel past a solar array, a lunar horizon and Jupiter’s moons to a distant galaxy. Let a focus session carry the view from Earth orbit toward deep space.',detail:'Five journey chapters move through Earth, the Moon, an asteroid passage, Jupiter and deep space. Choose a clear viewport or aurora; the drone and terminal are optional companions.',features:['Five focus-journey chapters','Clear or aurora atmosphere','Optional drone and terminal reactions']},
  {id:'train',name:'Cozy Train Journey',tag:'Your favorite window seat',description:'Make room for a longer train of thought. A comfortable carriage looks out on cities, farmland, mountains and a sunset arrival.',detail:'The landscape follows your focus timer through five chapters. Add rain, snow or fog, or leave the window clear. Quiet Focus can pause ambient movement while the journey progresses.',features:['Five changing landscapes','Rain, snow and fog','Quiet Focus option']}
 ]);
 export const livingIds=livingCollection.map(w=>w.id);
@@ -19,7 +19,7 @@ export function livingArt(id,instance){
  const cat=staticCatArt(instance),props=staticWorldProps(id,instance),interior=staticInteriorArt(id,instance);
  let outside='',inside='';
  if(id==='tokyo'){
-  outside=city+`<path d="M410 405l30-191l30 191m-49-65h39" fill="none" stroke="#b37988" stroke-width="6"/><g>${rect(90,410,87,21,'#dfab80','rx="7"')}${rect(110,399,45,19,'#485d71','rx="5"')}<circle cx="110" cy="435" r="7" fill="#293c50"/><circle cx="156" cy="435" r="7" fill="#293c50"/></g><g stroke="#eef8ff" stroke-width="2" opacity=".65">${times(26).map(i=>`<path d="M${40+i*37} ${20+i*61%360}l-13 47"/>`).join('')}</g>`;
+  outside=city+`<g>${rect(90,410,87,21,'#dfab80','rx="7"')}${rect(110,399,45,19,'#485d71','rx="5"')}<circle cx="110" cy="435" r="7" fill="#293c50"/><circle cx="156" cy="435" r="7" fill="#293c50"/></g><g stroke="#eef8ff" stroke-width="2" opacity=".65">${times(26).map(i=>`<path d="M${40+i*37} ${20+i*61%360}l-13 47"/>`).join('')}</g>`;
   inside=interior+props+cat;
  }else if(id==='starship'){
   outside=`<g fill="#f5ebd1">${times(32).map(i=>`<circle cx="${42+(i*193)%900}" cy="${48+(i*79)%355}" r="${i%5===0?2:1}"/>`).join('')}</g><g><circle cx="764" cy="206" r="112" fill="#8cbccd" opacity=".2"/><circle cx="764" cy="206" r="103" fill="#77a5bd"/>${props}</g><path d="M122 153l63-14l34 19l-57 7Z" fill="#eff5fa"/>`;
@@ -28,7 +28,7 @@ export function livingArt(id,instance){
   outside=`<g><path d="M-130 371L80 267L215 320L373 126L506 288L721 99L936 305L1120 232V500H-130Z" fill="var(--env-city)"/><path d="M320 192l53-66l63 80l-50-26l-16 10l-22-17m316 1l57-75l59 83l-35-27l-20 10l-15-20" fill="#e9f1ea"/>${props}${times(10).map(i=>`<path d="M${i*120-90} 446l20-69l21 69Z" fill="#345b54"/>`).join('')}</g>`;
   inside=interior+cat;
  }
- return `<svg viewBox="0 0 1000 660" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${sky}" x2="0" y2="1"><stop stop-color="var(--env-sky)"/><stop offset="1" stop-color="var(--env-horizon)"/></linearGradient><clipPath id="${clip}"><rect x="31" y="24" width="938" height="454" rx="${id==='starship'?80:24}"/></clipPath></defs>${rect(0,0,1000,660,'var(--env-wall)')}<g clip-path="url(#${clip})">${rect(0,0,1000,490,`url(#${sky})`)}${outside}</g><rect x="30" y="23" width="940" height="456" rx="${id==='starship'?80:24}" fill="none" stroke="var(--env-frame)" stroke-width="15"/>${id==='starship'?'':'<path d="M331 26v450m338-450v450" stroke="var(--env-frame)" stroke-width="9"/>'}${inside}</svg>`;
+ return `<svg viewBox="0 0 1000 660" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${sky}" x2="0" y2="1"><stop stop-color="var(--env-sky)"/><stop offset="1" stop-color="var(--env-horizon)"/></linearGradient><clipPath id="${clip}"><rect x="31" y="24" width="938" height="454" rx="${id==='starship'?80:24}"/></clipPath></defs>${rect(0,0,1000,660,'var(--env-wall)')}<g clip-path="url(#${clip})">${rect(0,0,1000,490,`url(#${sky})`)}${outside}${staticChapter(id,instance)}</g><rect x="30" y="23" width="940" height="456" rx="${id==='starship'?80:24}" fill="none" stroke="var(--env-frame)" stroke-width="15"/>${id==='starship'?'':'<path d="M331 26v450m338-450v450" stroke="var(--env-frame)" stroke-width="9"/>'}${inside}</svg>`;
 }
 export function livingPreview(initial='tokyo',instance='hero'){
  const selected=livingCollection.find(w=>w.id===initial),definition=WORLDS.find(w=>w.id===initial);
