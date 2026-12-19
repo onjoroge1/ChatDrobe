@@ -40,3 +40,23 @@ test('every module imported by an exposed module is itself web-accessible',()=>{
 // protected band, which itself stays fully clear.
 test('narrow margins get a portrait portal that still respects the composer and reading band',async()=>{const M=await model(),main={left:256,right:1280,width:1024},composer={left:384,right:1152,width:768,top:740},reading={left:384,right:1152};const p=M.placement(main,composer,850,'portal',{width:1280,height:900},reading);assert.equal(p.visible,true);assert.ok(p.height>p.width,`${p.width}x${p.height} should be portrait`);assert.equal(p.height,Math.round(p.width*1.45));assert.ok(p.left>=reading.right+20&&p.left+p.width<=1280);assert.ok(p.top+p.height<=composer.top-20);assert.ok(p.top>=86);const wide=M.placement({left:0,right:1600,width:1600},{left:500,right:1100,width:600,top:760},600,'portal',{width:1600,height:980},{left:500,right:1100});assert.ok(wide.width>=220&&wide.height<wide.width,'wide margins keep the landscape card');});
 test('full view fades only outside the protected band, capped at 96px',async()=>{const M=await model(),main={left:0,right:1600,width:1600},composer={left:400,right:1200,width:800,top:800},reading={left:400,right:1200};const p=M.placement(main,composer,800,'full',{width:1600,height:980},reading);assert.equal(p.view,'full');assert.equal(p.cutLeft,380);assert.equal(p.cutRight,1220);assert.equal(p.fadeLeft,96);assert.equal(p.fadeRight,96);assert.ok(p.cutLeft-p.fadeLeft>=0&&p.cutRight+p.fadeRight<=p.width);const tight=M.placement({left:0,right:1400,width:1400},composer,800,'full',{width:1400,height:980},reading);assert.ok(tight.fadeRight<=Math.round((tight.width-tight.cutRight)*.3));});
+test('content-script module entry points expose every static and lazy transitive import',()=>{
+ const E=path.join(__dirname,'../extension'),manifest=require('../extension/manifest.json');
+ const exposed=new Set(manifest.web_accessible_resources.filter(rule=>rule.matches.includes('https://chatgpt.com/*')).flatMap(rule=>rule.resources));
+ const boot=fs.readFileSync(path.join(E,'boot.js'),'utf8');
+ const entries=[...boot.matchAll(/import\(chrome\.runtime\.getURL\(['"]([^'"]+)['"]\)\)/g)].map(match=>match[1]);
+ assert.ok(entries.includes('living/engine.mjs'));assert.ok(entries.includes('idle.js'));
+ const visited=new Set();
+ function visit(file){
+  if(visited.has(file))return;visited.add(file);
+  assert.ok(exposed.has(file),`Module imported on ChatGPT is missing from web_accessible_resources: ${file}`);
+  const source=fs.readFileSync(path.join(E,file),'utf8').replace(/^\s*\/\/.*$/gm,'');
+  for(const match of source.matchAll(/(?:\b(?:import|export)\s+[^;\n]*?\s+from\s*|\bimport\s*\(\s*|\bimport\s*)['"]([^'"]+)['"]/g)){
+   const specifier=match[1];assert.ok(specifier.startsWith('./')||specifier.startsWith('../'),`Runtime import must be bundled: ${specifier}`);
+   const dependency=path.posix.normalize(path.posix.join(path.posix.dirname(file),specifier));
+   assert.ok(!dependency.startsWith('../'),`Import escapes extension: ${dependency}`);visit(dependency);
+  }
+ }
+ for(const entry of entries)visit(entry);
+ assert.ok(visited.has('living/art/journey-art.mjs'));assert.ok(visited.has('living/vendor/lottie-light-5.13.0.mjs'),'lazy player is checked too');
+});

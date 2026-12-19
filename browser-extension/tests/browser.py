@@ -241,6 +241,12 @@ with sync_playwright() as p:
     expect(panel.locator('#mooddock-root')).to_have_attribute('data-panel-mode','dark')
     assert panel.evaluate('fakeState.prefs.mode')=='dark'
     passed('Read controls save workspace mode and independent panel dark mode')
+    panel.get_by_label('Workspace name',exact=True).fill('Writing hour')
+    panel.get_by_label('Focus duration',exact=True).select_option('45')
+    panel.get_by_role('button',name='Save workspace',exact=True).click()
+    panel.get_by_role('button',name='Start 45 min',exact=True).click()
+    panel.wait_for_function('fakeState.timerUntil>Date.now()+44*60000')
+    passed('Premium user can save and start a timed workspace from Read')
     panel.get_by_role('tab',name='Worlds',exact=True).click()
     panel.get_by_role('button',name='Advanced effects',exact=True).click()
     panel.get_by_label('Idle effect',exact=True).select_option('bites')

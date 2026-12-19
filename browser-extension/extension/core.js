@@ -36,9 +36,10 @@ function selectExperience(value,selection){
     return {version:1,experienceVersion:1,prefs:appearance,notes:text(v.notes,20000),timerUntil:numeric(v.timerUntil,0,8640000000000000,0),
       prompts:cleanList(v.prompts).map(p=>({id:text(p.id,80),title:text(p.title,100),body:text(p.body,12000)})).filter(p=>p.id&&p.title&&p.body),
       bookmarks:cleanList(v.bookmarks).map(b=>({id:text(b.id,80),title:text(b.title,100),url:safeChatURL(b.url),tag:text(b.tag,40)})).filter(b=>b.id&&b.title&&b.url),
-      presets:cleanList(v.presets).slice(0,100).map(p=>({id:text(p.id,80),name:text(p.name,60),prefs:appearancePrefs(p.prefs)})).filter(p=>p.id&&p.name)};
+      presets:cleanList(v.presets).slice(0,100).map(p=>({id:text(p.id,80),name:text(p.name,60),minutes:sessionMinutes(p.minutes),prefs:appearancePrefs(p.prefs)})).filter(p=>p.id&&p.name)};
   }
-  function reduce(raw,op) {
+  const sessionMinutes=value=>[5,25,45,90].includes(value)?value:0;
+  function reduce(raw,op,now=Date.now()) {
     const s=state(raw); if(!op || typeof op.type!=='string') throw new Error('Invalid action.');
     switch(op.type) {
       case 'settings':s.prefs=prefs({...s.prefs,...op.value});break;
@@ -63,8 +64,16 @@ function selectExperience(value,selection){
       case 'bookmark-delete':s.bookmarks=s.bookmarks.filter(b=>b.id!==op.id);break;
       case 'preset-add':{
         if(s.presets.length>=100) throw new Error('Local safety limit reached (100 presets).');
-        const p={id:text(op.id,80),name:text(op.name,60).trim(),prefs:appearancePrefs(s.prefs)};
+        const p={id:text(op.id,80),name:text(op.name,60).trim(),minutes:sessionMinutes(op.minutes),prefs:appearancePrefs(s.prefs)};
         if(!p.id||!p.name) throw new Error('Name this workspace first.');s.presets.unshift(p);break;
+      }
+      case 'session-start':{
+        const profile=s.presets.find(item=>item.id===op.id);
+        if(!profile?.minutes)throw new Error('Save a workspace with a focus duration first.');
+        if(s.timerUntil>now)throw new Error('Finish or cancel the current timer before starting another session.');
+        s.prefs=appearancePrefs({...profile.prefs,enabled:true});
+        s.timerUntil=now+profile.minutes*60000;
+        break;
       }
       case 'preset-delete':s.presets=s.presets.filter(p=>p.id!==op.id);break;
       case 'reset':s.prefs={...DEFAULTS,enabled:false};break;

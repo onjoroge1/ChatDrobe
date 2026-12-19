@@ -166,3 +166,14 @@ test('unknown request versions and untrustworthy intent timestamps cannot bypass
   assert.equal(t.provider.calls.some(c=>c.options.method==='POST'),false);
  }
 });
+test('metered, tiered, transformed and trial prices cannot silently change the annual offer',async()=>{
+ for(const change of [
+   p=>p.recurring.usage_type='metered',p=>p.billing_scheme='tiered',
+   p=>p.transform_quantity={divide_by:10,round:'down'},p=>p.recurring.trial_period_days=30
+ ]){
+   const t=setup();
+   change(t.provider.data.get('/prices/price_fixture'));
+   await assert.rejects(t.service.checkout(t.id,'starlit'),{code:'PRICE_CONFIGURATION'});
+   assert.equal(t.provider.calls.some(c=>c.path==='/checkout/sessions'),false);
+ }
+});

@@ -27,7 +27,7 @@ export function memoryStore() {
 }
 export function fakeStripe() {
   let sequence=0; const data=new Map(), idem=new Map(), calls=[];
-  data.set('/prices/price_fixture',{id:'price_fixture',livemode:false,active:true,type:'recurring',unit_amount:2900,currency:'usd',recurring:{interval:'year',interval_count:1}});
+  data.set('/prices/price_fixture',{id:'price_fixture',livemode:false,active:true,type:'recurring',unit_amount:2900,currency:'usd',billing_scheme:'per_unit',recurring:{interval:'year',interval_count:1,usage_type:'licensed'}});
   const stripe=async (path, options={})=>{
     calls.push({path,options:structuredClone(options)});
     if(options.method==='POST') {

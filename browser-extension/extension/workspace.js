@@ -419,8 +419,34 @@
     body.append(switchControl('Focus mode','focus','Hide the history sidebar. Turn off to restore it.'),switchControl('Conversation bubbles','bubbles'),switchControl('Styled sidebar','sidebar'),switchControl('Ambient decorations','decoration'),button('Choose world & motion',()=>changeTab('worlds')));
     body.append(el('hr',{class:'rule'}));
     const name=el('input',{type:'text',maxlength:60,placeholder:'e.g. My writing desk','aria-label':'Workspace name'}),nameError=errorSlot(name);
-    body.append(field('Save this workspace',name),nameError,button('Save workspace',async()=>{if(!validate([[name,nameError,name.value.trim()?'':'Name this workspace first.']]))return;if(await mutate({type:'preset-add',id:uid(),name:name.value},true))info('Workspace saved locally.');},'primary'));
-    const list=el('div',{class:'stack'});if(!s.presets.length)list.append(el('p',{class:'empty'},'No saved workspaces yet. Name one above and save it.'));for(const p of s.presets)list.append(el('div',{class:'saved'},el('div',{class:'savedtitle'},p.name),el('div',{class:'row'},button('Apply',async()=>{if(await settings({...p.prefs,enabled:true},true,`The saved workspace “${p.name}”`)){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}),button('Delete',()=>mutate({type:'preset-delete',id:p.id},true),'ghost danger',{'aria-label':`Delete workspace ${p.name}`}))));body.append(list);
+    const duration=el('select',{'aria-label':'Focus duration'},
+      el('option',{value:0},'Appearance only'),
+      ...[5,25,45,90].map(m=>el('option',{value:m},m+' minutes')));
+    body.append(field('Save this workspace',name),nameError);
+    if(access.premium)body.append(field('Focus duration',duration,'Start your layout, world and timer together. Apply restores just the look.'));
+    else body.append(button('Add a focus timer · Premium',()=>premiumPrompt('Save a timed workspace to launch a favorite layout, world and focus timer together.')));
+    body.append(button('Save workspace',async()=>{
+      if(!validate([[name,nameError,name.value.trim()?'':'Name this workspace first.']]))return;
+      if(await mutate({type:'preset-add',id:uid(),name:name.value,minutes:Number(duration.value)},true))info('Workspace saved locally.');
+    },'primary'));
+    const list=el('div',{class:'stack'});
+    if(!s.presets.length)list.append(el('p',{class:'empty'},'No saved workspaces yet. Name one above and save it.'));
+    for(const p of s.presets){
+      const start=async()=>{
+        if(!access.premium)return premiumPrompt('Starting a timed workspace requires Premium. You can still use the free timer in Tools.');
+        if(await mutate({type:'session-start',id:p.id},true)){
+          await checkPageExperience();
+          info(p.name+' started. Find your '+p.minutes+' minute timer in Tools.');
+        }
+      };
+      list.append(el('div',{class:'saved'},el('div',{class:'savedtitle'},p.name),
+        el('div',{class:'row'},
+          p.minutes?button('Start '+p.minutes+' min'+(access.premium?'':' · Premium'),start,'primary'):null,
+          button('Apply',async()=>{if(await settings({...p.prefs,enabled:true},true,`The saved workspace “${p.name}”`)){motionChoice=P.experience(s.prefs).motion;await checkPageExperience();}}),
+          button('Delete',()=>mutate({type:'preset-delete',id:p.id},true),'ghost danger',{'aria-label':`Delete workspace ${p.name}`})
+        )));
+    }
+    body.append(list);
     body.append(el('p',{class:'readingNote'},'Reading controls do not change the AI model or its answers. These are comfort preferences, not a medical treatment or an accessibility certification.'));
   }
   function selectControl(label,key,options){const select=el('select',{'aria-label':label,on:{change:e=>settings({[key]:key==='idleSeconds'?Number(e.target.value):e.target.value},key==='companion')}},...options.map(([v,n])=>el('option',{value:v},n)));select.value=String(s.prefs[key]);return field(label,select);}

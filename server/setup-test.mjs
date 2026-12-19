@@ -6,7 +6,7 @@ function validPrice(price) {
   return price?.livemode === false && /^price_[A-Za-z0-9]+$/.test(price.id || '') && price.active === true &&
     price.type === 'recurring' && price.currency === 'usd' && price.unit_amount === 2900 &&
     price.recurring?.interval === 'year' && price.recurring?.interval_count === 1 &&
-    price.recurring?.usage_type === 'licensed' && price.billing_scheme === 'per_unit' &&
+    price.recurring?.trial_period_days == null && price.transform_quantity == null && price.recurring?.usage_type === 'licensed' && price.billing_scheme === 'per_unit' &&
     /^prod_[A-Za-z0-9]+$/.test(typeof price.product === 'string' ? price.product : price.product?.id);
 }
 export async function setupTestPrice({secret, create = false, fetcher = fetch}) {

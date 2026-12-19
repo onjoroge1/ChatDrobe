@@ -26,6 +26,14 @@ function requireRetryableIntent(intent, now) {
 }
 
 /** Server authority only: the client never supplies a price, customer, subscription, or grant. */
+// One contract for admin activation and every checkout, even after preflight caching.
+export function annualTestPrice(price,config){
+  return price?.id===config.priceId && price.livemode===false && price.active===true &&
+    price.type==='recurring' && price.recurring?.interval==='year' && price.recurring.interval_count===1 &&
+    price.recurring.usage_type==='licensed' && price.billing_scheme==='per_unit' &&
+    price.unit_amount===config.expectedAmount && price.currency===config.expectedCurrency &&
+    price.transform_quantity==null && price.recurring.trial_period_days==null;
+}
 export function billingService({config, store, stripe, now = clock}) {
   function matches(object, id, state) {
     return object?.livemode === false && object?.metadata?.chatdrobe_install === id &&
@@ -77,8 +85,7 @@ export function billingService({config, store, stripe, now = clock}) {
     const existing = await store.read(id);
     if (existing) await refresh(id);
     const price = await stripe('/prices/' + config.priceId);
-    if (price.id !== config.priceId || price.livemode !== false || price.active !== true || price.type !== 'recurring' || price.recurring?.interval !== 'year' ||
-      price.recurring?.interval_count !== 1 || price.unit_amount !== config.expectedAmount || price.currency !== config.expectedCurrency)
+    if (!annualTestPrice(price,config))
       throw new BillingError('PRICE_CONFIGURATION', 'Expected the USD 29 annual test price. Billing is not ready.', 503);
     // Commit an intent BEFORE contacting Stripe so a timeout/restart retries the identical purchase.
     const prepared = await store.mutate(id, async state => {
