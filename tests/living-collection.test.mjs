@@ -24,10 +24,10 @@ test('every illustrated card has a working anchor and every SVG ID is unique per
  }
  assert.throws(()=>livingArt('not-a-world','valid'));assert.throws(()=>livingArt('tokyo','unsafe"'));
 });
-test('annual price is consistent and no public page still calls the price proposed',()=>{
- const config=JSON.parse(fs.readFileSync('site.config.json'));assert.equal(config.plusAnnualUsd,29);
+test('monthly price is consistent and no public page still calls the price proposed',()=>{
+ const config=JSON.parse(fs.readFileSync('site.config.json'));assert.equal(config.plusMonthlyUsd,3.99);
  for(const route of JSON.parse(fs.readFileSync('dist/build-manifest.json')).routes)assert.doesNotMatch(get(route),/proposed/i,route);
- for(const route of ['/','/pricing/']){const h=get(route);assert.match(h,/\$29 <span>\/ year<\/span>/);assert.match(h,/Checkout is not enabled yet/);assert.match(h,/No payment is being collected/);}
+ for(const route of ['/','/pricing/']){const h=get(route);assert.match(h,/\$3\.99 <span>\/ month<\/span>/);assert.match(h,/Checkout is not enabled yet/);assert.match(h,/No payment is being collected/);}
 });
 test('beta setup and future concepts are unambiguous; no false Living appearance download',()=>{
  const h=get('/living-worlds/');assert.match(h,/Still, Subtle or Playful/);assert.match(h,/Check display/);assert.doesNotMatch(h,/Enable private tester preview/);assert.match(h,/not included today/i);

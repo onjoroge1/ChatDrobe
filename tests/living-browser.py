@@ -132,7 +132,7 @@ try:
             page.goto(BASE+'/themes/');expect(page.locator('.env-card')).to_have_count(3);expect(page.locator('.world-card')).to_have_count(19)
             page.locator('.env-card a[href="/living-worlds/#train"]').click();expect(page).to_have_url(BASE+'/living-worlds/#train')
             expect(page.locator('#train h2')).to_have_text('Cozy Train Journey')
-            page.goto(BASE+'/pricing/');expect(page.locator('.price-card.plus .price')).to_have_text('$29 / year')
+            page.goto(BASE+'/pricing/');expect(page.locator('.price-card.plus .price')).to_have_text('$3.99 / month')
             assert 'proposed' not in page.locator('body').inner_text().lower()
             expect(page.get_by_text('No payment is being collected in this beta.',exact=False).first).to_be_visible()
             page.set_viewport_size({'width':390,'height':844});page.goto(BASE)

@@ -7,7 +7,7 @@ const selected=worlds[new URLSearchParams(location.search).get('world')];
 const collection=document.getElementById('collection');
 if(collection)collection.textContent='Living Worlds and the natural cat companion offer Still, Subtle or Playful motion. If Premium ends, ChatGPT returns to a Free appearance and your notes and saved preferences stay.';
 if(selected)document.getElementById('selected').textContent=selected+' is part of Premium. Your current appearance has not been changed.';
-document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedAnnualUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ year, proposed'}));
+document.getElementById('price').replaceChildren(document.createTextNode('$'+ChatDrobeCommerceConfig.proposedMonthlyUsd+' '),Object.assign(document.createElement('small'),{textContent:'/ month, proposed'}));
 const links=ChatDrobeAccess.websiteLinks();
 for(const node of document.querySelectorAll('[data-site-link]')){
  const url=links[node.dataset.siteLink];

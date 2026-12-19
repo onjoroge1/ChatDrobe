@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setupTestPrice,TEST_LOOKUP_KEY} from '../setup-test.mjs';
-const price={id:'price_test',livemode:false,active:true,type:'recurring',currency:'usd',unit_amount:2900,recurring:{interval:'year',interval_count:1,usage_type:'licensed'},billing_scheme:'per_unit',product:'prod_test',lookup_key:TEST_LOOKUP_KEY};
+const price={id:'price_test',livemode:false,active:true,type:'recurring',currency:'usd',unit_amount:399,recurring:{interval:'month',interval_count:1,usage_type:'licensed'},billing_scheme:'per_unit',product:'prod_test',lookup_key:TEST_LOOKUP_KEY};
 function fake(found=[]) {const calls=[];return{calls,fetcher:async(url,options)=>{
  calls.push({url,options});const path=new URL(url).pathname;
  return new Response(JSON.stringify(options.method==='GET'?{data:found,has_more:false}:path==='/v1/products'?{id:'prod_test',livemode:false,metadata:{chatdrobe_environment:'test'}}:price));
@@ -15,9 +15,9 @@ test('default setup reads the catalog but creates nothing',async()=>{
 test('existing valid test price is reused without a write',async()=>{
  const api=fake([price]),result=await setupTestPrice({secret:'rk_test_fixture',create:true,fetcher:api.fetcher});assert.equal(result.STRIPE_PLUS_PRICE_ID,'price_test');assert.equal(api.calls.length,1);
 });
-test('explicit creation pins the annual USD29 fixture and idempotency keys',async()=>{
+test('explicit creation pins the monthly USD3.99 fixture and idempotency keys',async()=>{
  const api=fake(),result=await setupTestPrice({secret:'sk_test_fixture',create:true,fetcher:api.fetcher});assert.equal(result.livePayments,false);assert.equal(api.calls.length,3);
- const form=new URLSearchParams(api.calls[2].options.body);assert.equal(form.get('unit_amount'),'2900');assert.equal(form.get('recurring[interval]'),'year');
+ const form=new URLSearchParams(api.calls[2].options.body);assert.equal(form.get('unit_amount'),'399');assert.equal(form.get('recurring[interval]'),'month');
  for(const call of api.calls.slice(1))assert.ok(call.options.headers['Idempotency-Key'].startsWith('chatdrobe-test-'));
  assert.ok(!JSON.stringify(result).includes('sk_test'));assert.ok(api.calls.every(c=>new URL(c.url).origin==='https://api.stripe.com'));
 });

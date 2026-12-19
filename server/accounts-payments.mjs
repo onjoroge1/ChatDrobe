@@ -1,7 +1,7 @@
 import {AccountError} from './accounts-policy.mjs';
 import {configuration,API_VERSION} from './security.mjs';
 import {stripeClient} from './stripe-client.mjs';
-import {annualTestPrice,billingService,SUPPORTED_EVENTS} from './billing-service.mjs';
+import {monthlyTestPrice,billingService,SUPPORTED_EVENTS} from './billing-service.mjs';
 import {DEFAULT_PORTAL_QUERY,defaultPortalId} from './portal-config.mjs';
 // The webhook endpoint must deliver every event the billing service handles (including async checkout outcomes).
 export const REQUIRED_EVENTS=SUPPORTED_EVENTS;
@@ -20,7 +20,7 @@ export function accountPayments({env=process.env,web,accounts,store,providerFact
   const s=await setup();if(!s.ready)throw new AccountError('BILLING_SETUP_REQUIRED','Complete the test-payment configuration shown in Admin before enabling checkout.',503);
   const c=candidate(),stripe=providerFactory(c.stripeSecret);
   const[price,endpoint,portalId]=await Promise.all([stripe('/prices/'+c.priceId),stripe('/webhook_endpoints/'+env.STRIPE_WEBHOOK_ENDPOINT_ID),resolveDefaultPortal(stripe)]);
-  const validPrice=annualTestPrice(price,c);
+  const validPrice=monthlyTestPrice(price,c);
   const validHook=endpoint.id===env.STRIPE_WEBHOOK_ENDPOINT_ID&&endpoint.livemode===false&&endpoint.status==='enabled'&&endpoint.url===web.origin+'/api/billing?action=webhook'&&endpoint.api_version===API_VERSION&&Array.isArray(endpoint.enabled_events)&&REQUIRED_EVENTS.every(e=>endpoint.enabled_events.includes(e)||endpoint.enabled_events.includes('*'));
   if(!validPrice||!validHook)throw new AccountError('PROVIDER_SETUP_REQUIRED','Stripe test price or webhook does not match the required configuration.',503);
   return {config:{...c,portalConfigurationId:portalId,webAccounts:true},stripe};

@@ -28,7 +28,7 @@ These must be real, configured server values, not values pasted into GitHub or t
 
 ## Stripe configuration and explicit activation
 
-Only test mode exists. No live key, live object or real charge can be enabled through Admin. $29/year is the displayed annual plan and the test price amount.
+Only test mode exists. No live key, live object or real charge can be enabled through Admin. $3.99/month is the displayed monthly plan and the test price amount.
 
 Server environment requirements: BILLING_MODE=test, BILLING_ORIGIN=https://www.chatdrobe.com, STRIPE_SECRET_KEY (rotated test key), STRIPE_PLUS_PRICE_ID, STRIPE_WEBHOOK_SECRET, STRIPE_WEBHOOK_ENDPOINT_ID, BILLING_SIGNING_PRIVATE_KEY (P-256), and the existing DATABASE_URL. Optional legacy extension IDs do not substitute for website identity. Keep BILLING_MODE off until the required settings are complete.
 

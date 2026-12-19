@@ -56,7 +56,7 @@ test('changed or unavailable portal blocks session creation without falling back
 test('a failed portal preflight remains retryable and does not replace the auth/price/webhook checks',async()=>{
  const t=fixture();t.list.data=[];await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PORTAL_SETUP_REQUIRED'});
  t.list.data=[t.portal];t.provider.data.get('/prices/price_fixture').unit_amount=100;await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PROVIDER_SETUP_REQUIRED'});assert.equal(t.writes.length,0);
- t.provider.data.get('/prices/price_fixture').unit_amount=2900;await t.payments.activate({id:'admin-fixture'},true);assert.equal((await t.payments.status()).enabled,true);
+ t.provider.data.get('/prices/price_fixture').unit_amount=399;await t.payments.activate({id:'admin-fixture'},true);assert.equal((await t.payments.status()).enabled,true);
 });
 test('only GET collection discovery is allowed; the app cannot create/edit portal configuration',async()=>{
  let seen;const stripe=stripeClient('sk_test_fixture',async(url,options)=>{seen={url,options};return new Response(JSON.stringify(fixture().list),{status:200});});

@@ -99,7 +99,13 @@ html[data-md-enabled="true"] [data-message-author-role] blockquote{border-color:
 html[data-md-enabled="true"] [data-message-author-role] ::selection{background:var(--md-accent);color:var(--md-button-ink);}
 html[data-md-enabled="true"][data-md-focus="true"] :is(#stage-slideover-sidebar,#stage-sidebar-tiny-bar,nav[aria-label="Chat history"],[data-md-fixture-sidebar]){display:none!important;}
 /* Idle effects add no full-page filters, no canvas, no input interception. */
-#chatdrobe-scene{position:fixed;right:18px;bottom:110px;width:106px;height:106px;pointer-events:none!important;z-index:1;contain:strict;background:var(--md-art) center/contain no-repeat;}
+/* Reserve 360px for sidebar and scrollbar, then keep a 16px gap
+   between the reading column and the illustration at its 18px inset.
+   Collapse below 48px of usable art space instead of painting a sliver. */
+#chatdrobe-scene{
+ --md-room:calc((100vw - 360px - var(--md-width,850px)) / 2 - 34px);
+ --md-size:clamp(0px,calc((var(--md-room) - 47px) * 100),min(106px,max(0px,var(--md-room))));
+ position:fixed;right:18px;bottom:110px;width:var(--md-size);height:var(--md-size);pointer-events:none!important;z-index:1;contain:strict;background:var(--md-art) center/contain no-repeat;}
 html[data-md-enabled="true"][data-md-motion="true"] #chatdrobe-scene{animation:cd-float 12s ease-in-out infinite alternate;}
 html[data-md-visible="false"] #chatdrobe-scene{animation-play-state:paused!important;}
 html[data-md-idle-running="true"] #chatdrobe-scene{visibility:hidden;}

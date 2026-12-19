@@ -8,6 +8,6 @@ Show Rainy Tokyo Loft, Starship Journey and Cozy Train Journey first. Then demon
 
 - **Discover** — A visual world reveal leads to its Living Worlds page.
 - **Try** — Free static themes and private-beta setup let people understand the product without payment.
-- **Choose Plus** — $29/year for the complete collection and Living environments. Checkout remains disabled until subscriber access is verified.
+- **Choose Premium** — $3.99/month for the complete collection and Living environments. Checkout remains disabled until subscriber access is verified.
 
 Do not advertise future concepts as delivered features, or promise launch dates before the payment and installation checks pass.

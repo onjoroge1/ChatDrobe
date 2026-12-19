@@ -52,7 +52,7 @@ with sync_playwright() as p:
             assert color(page,'.markdown strong')==rgb(palettes[theme][mode]['text']), (theme,mode)
             assert color(page,'form','backgroundColor')!='rgba(0, 0, 0, 0)'
             assert color(page,'form','borderTopStyle')=='solid'
-    passed('All 30 light/dark variants apply coherent text and composer surfaces')
+    passed('All 38 light/dark variants apply coherent text and composer surfaces')
     page.evaluate("apply({theme:'mooncat',mode:'chatgpt'});document.documentElement.className='dark native-app'")
     expect(page.locator('html')).to_have_attribute('data-md-scheme','dark')
     page.evaluate("document.documentElement.className='light native-app'")
@@ -83,6 +83,21 @@ with sync_playwright() as p:
     assert page.locator('#prompt-textarea').inner_html()==draft
     passed('Composer is centered within chat column at 4 desktop widths; distinct border and focus ring preserve draft')
     passed('Original disclaimer remains visible, centered and unchanged with no black text glow')
+
+    for viewport in [1024,1101,1152,1200,1280,1366,1440,1536,1920]:
+        page.set_viewport_size({'width':viewport,'height':900})
+        for column in [760,850,1200,1400]:
+            bounds=page.evaluate('''width=>{
+                apply({theme:'comic',width});
+                const box=s=>document.querySelector(s).getBoundingClientRect();
+                const art=box('#chatdrobe-scene');
+                return [art.width,art.left,Math.max(box('.markdown').right,box('form').right)];
+            }''',column)
+            size,left,right=bounds
+            assert not size or left>=right+16,(viewport,column,bounds)
+            if viewport==1920 and column==850: assert size==106
+    page.set_viewport_size({'width':1440,'height':1040})
+    passed('Static corner artwork clears both conversation and composer across 36 viewport and column combinations')
 
     page.evaluate("apply({enabled:false})")
     assert page.locator('html').get_attribute('data-md-enabled') is None

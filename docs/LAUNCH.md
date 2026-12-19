@@ -6,7 +6,7 @@
 
 - 14 Free themes, reading controls, notes, prompts, shortcuts, timer and saved appearances. No account needed for these.
 - Premium adds five themes, three Living Worlds, the natural cat and optional motion. In Read, save a named workspace with a 5, 25, 45 or 90 minute duration. Start restores the layout and runs the timer. Apply changes appearance alone. Starting another timed workspace while a timer runs is blocked. Profiles stay local and can be backed up.
-- The home page previews Write, Code and Read scenes without creating timers. Premium and pricing explain the difference. The $29 annual plan is for planning and simulated payments only.
+- The home page previews Write, Code and Read scenes without creating timers. Premium and pricing explain the difference. The $3.99 monthly plan is for simulated payments only. The $29 annual alternative is a planned option. Use a new monthly test price ID before enabling any sandbox and reconcile old test subscriptions separately.
 - Local evidence includes 81 website, 289 extension and 135 server checks under Node 22 plus eight isolated PostgreSQL tests. Simulated providers exercise checkout, account recovery, webhook handling, refunds, disputes and cancellation. Browser fixtures cover previews, account UI, motion and timed workspace controls. Full native package and installed upgrade checks need a runner with Chrome extension support.
 - The production website responded at www.chatdrobe.com. The public health checks reported owner login available, public email login unavailable, billing off and extension signing ready with matching public key. These findings apply to the existing deployment. Preview uses separate configuration.
 
@@ -21,7 +21,7 @@
 
 ## P0 • Before charging
 
-- [ ] Keep payments simulated until a dedicated ChatDrobe sandbox is authorized. Never reuse another product's credentials. Verify a licensed per-unit $29 USD annual test price, portal cancellation, webhook endpoint, signing secret, event selection and account-mode separation. See [test pilot](PAYMENTS-TEST-PILOT.md).
+- [ ] Keep payments simulated until a dedicated ChatDrobe sandbox is authorized. Never reuse another product's credentials. Verify a licensed per-unit $3.99 USD monthly test price, portal cancellation, webhook endpoint, signing secret, event selection and account-mode separation. See [test pilot](PAYMENTS-TEST-PILOT.md).
 - [ ] Run purchase through activation with real sandbox events. Cover duplicate clicks, interrupted return, delayed and repeated webhooks, declined/renewal payments, cancellation at term, expiry, refund, dispute, account relink and payment recovery. Reconcile Stripe, database and signed access after each event. Never let checkout return alone unlock Premium.
 - [ ] Decide final price, operator identity, tax treatment, renewal notices, refund terms and support process. Review account deletion, retention, privacy, terms, consent for Word Bites and data disclosures.
 - [ ] Implement and separately review live billing. Current code deliberately rejects live mode. Isolate keys, objects, customer IDs, webhook verification, issuer, audience and production config. Verify production migrations, backups, monitoring, incident owner and emergency checkout shutdown. Require explicit approval before any live transaction.

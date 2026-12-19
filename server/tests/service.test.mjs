@@ -166,8 +166,9 @@ test('unknown request versions and untrustworthy intent timestamps cannot bypass
   assert.equal(t.provider.calls.some(c=>c.options.method==='POST'),false);
  }
 });
-test('metered, tiered, transformed and trial prices cannot silently change the annual offer',async()=>{
+test('metered, tiered, transformed and trial prices cannot silently change the monthly offer',async()=>{
  for(const change of [
+   p=>p.recurring.interval='year',p=>p.recurring.interval_count=2,p=>p.unit_amount=2900,
    p=>p.recurring.usage_type='metered',p=>p.billing_scheme='tiered',
    p=>p.transform_quantity={divide_by:10,round:'down'},p=>p.recurring.trial_period_days=30
  ]){

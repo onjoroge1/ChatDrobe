@@ -6,7 +6,7 @@
 
 Added to the payment branch:
 - `server/account-identity.mjs`: an opt-in helper that validates a session against a pinned Supabase Auth project and derives a stable account billing ID from the verified user UUID, never a typed email or browser fingerprint.
-- `server/setup-test.mjs`: read-only test-price lookup by default; explicit `--create-price` creates/reuses the USD 29/year test fixture. It rejects live credentials and prints no keys.
+- `server/setup-test.mjs`: read-only test-price lookup by default; explicit `--create-price` creates/reuses the USD 3.99/month test fixture. It rejects live credentials and prints no keys.
 - Twelve automated tests for these two helpers.
 
 **The account helper is not yet wired into `/api/billing`.** A complete account-aware HTTP/lease patch was prepared and tested locally, but the repository write for the existing security/integration code was blocked by tooling. The current branch's payment API still uses the original installation-scoped pilot. Do not claim that account recovery or sign-in is active. The patch is supplied separately for review, not as an extension installer.
@@ -28,7 +28,7 @@ The current v0.5.0 ZIP still lacks a sign-in/session-refresh screen and a wired 
 1. Rotate the exposed Stripe test secret. Save the replacement directly in Vercel Preview server settings as `STRIPE_SECRET_KEY`. Never paste the replacement into chat, commit it, or use a browser-visible environment prefix.
 2. Keep `BILLING_MODE=off` while configuring. The supplied publishable Stripe key is not a license/signing key and is unnecessary for the existing hosted-Checkout-URL flow.
 3. Deploy from repository root, Framework Other, Node 22, output dist. Verify the actual API route; a READY static `tests/dist` deployment does not establish API availability.
-4. In a trusted terminal, with the rotated key already in the environment, run `node server/setup-test.mjs`. This performs reads only. Add `--create-price` only to provision the USD 29/year test fixture; save the returned `STRIPE_PLUS_PRICE_ID` in Vercel. The script does not set Vercel variables or create webhooks.
+4. In a trusted terminal, with the rotated key already in the environment, run `node server/setup-test.mjs`. This performs reads only. Add `--create-price` only to provision the USD 3.99/month test fixture; save the returned `STRIPE_PLUS_PRICE_ID` in Vercel. The script does not set Vercel variables or create webhooks.
 5. Configure an isolated PostgreSQL database and apply the explicit billing migration. Keep tables private/server-only; do not grant browser or anonymous database access.
 6. Create the test webhook for the verified endpoint, using the pinned Stripe API version, and save its endpoint-specific `STRIPE_WEBHOOK_SECRET` in Vercel. This is separate from the API key.
 7. Generate the existing server P-256 signing key privately and pin only its public counterpart in the future extension build. Set `BILLING_ORIGIN`, `BILLING_DATABASE_URL`, `BILLING_SIGNING_PRIVATE_KEY` and the actual `BILLING_EXTENSION_IDS`.

@@ -14,11 +14,11 @@ export function releaseSettings(config,env={}){
  return {origin,indexable,download,sha,store};
 }
 function summaries(config){return {
- '/':'Living worlds for your ChatGPT workspace: Rainy Tokyo Loft, Starship Journey and Cozy Train Journey. Explore 15 static themes plus three Premium environments.',
- '/themes/':'Explore three Premium Living environments and 15 static ChatDrobe themes. Browse Rainy Tokyo Loft, Starship Journey and Cozy Train Journey, or save a simpler look.',
+ '/':'Living worlds for your ChatGPT workspace: Rainy Tokyo Loft, Starship Journey and Cozy Train Journey. Explore 19 static themes plus three Premium environments.',
+ '/themes/':'Explore three Premium Living environments and 19 static ChatDrobe themes. Browse Rainy Tokyo Loft, Starship Journey and Cozy Train Journey, or save a simpler look.',
  '/install/':'Install the ChatDrobe private beta in desktop Chrome, enter a Living World, import static appearance files and troubleshoot setup.',
  '/how-it-works/':'Learn how ChatDrobe combines appearance themes and Living environments with side-panel prompts, notes, reading controls and a focus timer.',
- '/pricing/':`ChatDrobe Free includes 11 static themes. Premium is $${config.plusAnnualUsd}/year with the complete theme collection and three Living environments. Checkout is not enabled yet.`,
+ '/pricing/':`ChatDrobe Free includes 14 static themes. Premium is $${config.plusMonthlyUsd}/month with the complete theme collection and three Living environments. Checkout is not enabled yet.`,
  '/help/':'Troubleshoot ChatDrobe setup, Living Worlds and static appearance imports. Find privacy-conscious bug-report guidance and public GitHub support.',
  '/privacy/':'How the ChatDrobe website handles local favorites, appearance files, hosting requests and support reports. No application analytics or ad tracking.',
  '/architecture/':'Explore the website and extension architecture, CSS-first integration, local side-panel tools and performance testing boundaries.',

@@ -19,7 +19,7 @@ export function configuration(env=process.env,{website=false}={}){
  const extensionIds=extensionIdList(env);
  if((!website&&!extensionIds.length)||extensionIds.some(id=>!/^[a-p]{32}$/.test(id)))throw new BillingError('CONFIGURATION','Allowlist the test extension ID before enabling extension billing.',503);
  const publicJwk=createPublicKey(privateKey).export({format:'jwk'});
- return {enabled:true,mode:'test',origin,privateKey,publicJwk,keyId:hash(JSON.stringify(publicJwk)).slice(0,16),stripeSecret:env.STRIPE_SECRET_KEY,webhookSecret:env.STRIPE_WEBHOOK_SECRET,priceId:env.STRIPE_PLUS_PRICE_ID,databaseUrl,extensionIds,expectedAmount:2900,expectedCurrency:'usd'};
+ return {enabled:true,mode:'test',origin,privateKey,publicJwk,keyId:hash(JSON.stringify(publicJwk)).slice(0,16),stripeSecret:env.STRIPE_SECRET_KEY,webhookSecret:env.STRIPE_WEBHOOK_SECRET,priceId:env.STRIPE_PLUS_PRICE_ID,databaseUrl,extensionIds,expectedAmount:399,expectedCurrency:'usd'};
 }
 export function installationId(authorization){const secret=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization||'')?.[1];if(!secret||Buffer.from(secret,'base64url').length!==32||Buffer.from(secret,'base64url').toString('base64url')!==secret)throw new BillingError('UNAUTHORIZED','A valid installation credential is required.',401);return hash(secret);}
 export function verifyWebhook(raw,header,secret,now=clock()){
