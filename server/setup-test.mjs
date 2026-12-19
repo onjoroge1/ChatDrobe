@@ -1,12 +1,12 @@
 import {pathToFileURL} from 'node:url';
 import {API_VERSION, BillingError} from './security.mjs';
 
-export const TEST_LOOKUP_KEY = 'chatdrobe_plus_annual_usd_2900_v1';
+export const TEST_LOOKUP_KEY = 'chatdrobe_plus_monthly_usd_399_v1';
 function validPrice(price) {
   return price?.livemode === false && /^price_[A-Za-z0-9]+$/.test(price.id || '') && price.active === true &&
-    price.type === 'recurring' && price.currency === 'usd' && price.unit_amount === 2900 &&
-    price.recurring?.interval === 'year' && price.recurring?.interval_count === 1 &&
-    price.recurring?.usage_type === 'licensed' && price.billing_scheme === 'per_unit' &&
+    price.type === 'recurring' && price.currency === 'usd' && price.unit_amount === 399 &&
+    price.recurring?.interval === 'month' && price.recurring?.interval_count === 1 &&
+    price.recurring?.trial_period_days == null && price.transform_quantity == null && price.recurring?.usage_type === 'licensed' && price.billing_scheme === 'per_unit' &&
     /^prod_[A-Za-z0-9]+$/.test(typeof price.product === 'string' ? price.product : price.product?.id);
 }
 export async function setupTestPrice({secret, create = false, fetcher = fetch}) {
@@ -35,20 +35,20 @@ export async function setupTestPrice({secret, create = false, fetcher = fetch}) 
   let price = found.data[0];
   if (price && (!validPrice(price) || price.lookup_key !== TEST_LOOKUP_KEY))
     throw new BillingError('PRICE_MISMATCH', 'The existing lookup key has different or inactive pricing. No replacement was created.');
-  if (!price && !create) return {mode: 'test', keyAccepted: true, priceConfigured: false, next: 'Run with --create-price to create the USD 29/year test fixture.'};
+  if (!price && !create) return {mode: 'test', keyAccepted: true, priceConfigured: false, next: 'Run with --create-price to create the USD 3.99/month test fixture.'};
   if (!price) {
-    const product = await request('/products', {method: 'POST', idempotencyKey: 'chatdrobe-test-product-v1',
-      values: {name: 'ChatDrobe Plus — TEST', 'metadata[chatdrobe_environment]': 'test', 'metadata[chatdrobe_catalog]': 'plus-v1'}});
+    const product = await request('/products', {method: 'POST', idempotencyKey: 'chatdrobe-test-product-v2',
+      values: {name: 'ChatDrobe Premium — TEST', 'metadata[chatdrobe_environment]': 'test', 'metadata[chatdrobe_catalog]': 'plus-v1'}});
     if (product.livemode !== false || !/^prod_[A-Za-z0-9]+$/.test(product.id || '') || product.metadata?.chatdrobe_environment !== 'test')
       throw new BillingError('PRODUCT_MISMATCH', 'The test product could not be verified.');
     price = await request('/prices', {method: 'POST', idempotencyKey: 'chatdrobe-test-price-' + TEST_LOOKUP_KEY,
-      values: {product: product.id, currency: 'usd', unit_amount: '2900', 'recurring[interval]': 'year',
+      values: {product: product.id, currency: 'usd', unit_amount: '399', 'recurring[interval]': 'month',
         'recurring[interval_count]': '1', 'recurring[usage_type]': 'licensed', lookup_key: TEST_LOOKUP_KEY}});
     if (!validPrice(price) || price.lookup_key !== TEST_LOOKUP_KEY) throw new BillingError('PRICE_MISMATCH', 'Created price did not match the test contract.');
   }
   return {mode: 'test', keyAccepted: true, priceConfigured: true,
     STRIPE_PLUS_PRICE_ID: price.id, productId: typeof price.product === 'string' ? price.product : price.product.id,
-    amountUsd: 29, interval: 'year', livePayments: false};
+    amountUsd: 3.99, interval: 'month', livePayments: false};
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);

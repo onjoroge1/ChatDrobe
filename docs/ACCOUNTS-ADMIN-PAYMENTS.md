@@ -28,13 +28,13 @@ These must be real, configured server values, not values pasted into GitHub or t
 
 ## Stripe configuration and explicit activation
 
-Only test mode exists. No live key, live object or real charge can be enabled through Admin. $29/year is the displayed annual plan and the test price amount.
+Only test mode exists. No live key, live object or real charge can be enabled through Admin. $3.99/month is the displayed monthly plan and the test price amount.
 
 Server environment requirements: BILLING_MODE=test, BILLING_ORIGIN=https://www.chatdrobe.com, STRIPE_SECRET_KEY (rotated test key), STRIPE_PLUS_PRICE_ID, STRIPE_WEBHOOK_SECRET, STRIPE_WEBHOOK_ENDPOINT_ID, BILLING_SIGNING_PRIVATE_KEY (P-256), and the existing DATABASE_URL. Optional legacy extension IDs do not substitute for website identity. Keep BILLING_MODE off until the required settings are complete.
 
 STRIPE_PORTAL_CONFIGURATION_ID is no longer used. Old values may be deleted after the default-portal change deploys. Save the default Customer Portal configuration once in the same Stripe sandbox: payment-method management, invoice history and cancellation at period end enabled, with plan updates disabled. ChatDrobe discovers that default automatically, validates it, and uses the resolved ID internally for the session. It does not create provider configuration or choose an arbitrary non-default portal. See [Default portal behavior](DEFAULT-PORTAL.md).
 
-Use the existing server/setup-test.mjs to provision/check the test price, and server/keygen.mjs to generate the signing keys in a private folder outside the repository. Do not print private keys. Register the endpoint https://www.chatdrobe.com/api/billing?action=webhook with API version 2025-02-24.acacia and the events in accounts-payments.mjs.
+Use the existing server/setup-test.mjs to provision/check the test price, and server/keygen.mjs to generate the signing keys in a private folder outside the repository. Do not print private keys. Register the endpoint https://www.chatdrobe.com/api/billing?action=webhook with API version 2025-02-24.acacia and every event in SUPPORTED_EVENTS (server/billing-service.mjs), which includes checkout.session.async_payment_succeeded and checkout.session.async_payment_failed; Admin activation rejects an endpoint missing any of them.
 
 After the owner verifies their email, /admin/ shows configuration booleans without secret values. These report configuration presence, not a completed provider transaction. Enable test checkout rechecks the actual Stripe price, webhook URL/API version/events and the discovered default portal before setting a server-controlled DB flag. This validates provider setup, **not actual signed webhook delivery**. The secret must be verified with a real sandbox checkout/webhook test. The flag starts false; deployment never toggles it on.
 

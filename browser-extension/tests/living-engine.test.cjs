@@ -7,6 +7,7 @@ async function fixture(){
   constructor(tag='div'){this.tag=tag;this.children=[];this.attrs={};this.style={};this.dataset={};this.classList={add:()=>{}};this.hidden=false;}
   setAttribute(k,v){this.attrs[k]=String(v);}
   append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
+  replaceChildren(...nodes){for(const child of this.children)child.parent=null;this.children=[];this.append(...nodes);}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);}
   contains(node){return node===this||this.children.some(child=>child.contains?.(node));}
   attachShadow(){return this.shadow=new Element('shadow');}
@@ -71,3 +72,5 @@ test('blur or hidden tab during provisional geometry stops animation before anot
   f.fire(event);assert.equal(f.frames.size,0);assert.ok(f.playback.cancelled>cancelled,'real inactivity cancels the active clip without waiting for diagnostics');assert.equal(f.timers.size,0,'real inactivity stops the quiet policy');assert.equal(f.engine.diagnostics().quiet.enabled,false);
  }finally{f.engine.dispose();}}
 });
+
+test('real engine full-view mask keeps the reading band transparent and fades outward',async()=>{const f=await fixture();try{f.main.left=0;f.main.width=1280;f.engine.configure(f.prefs);const d=f.engine.diagnostics();assert.equal(d.view,'full');assert.equal(d.layout.compact,false);const {cutLeft,cutRight,fadeLeft,fadeRight}=d.layout;assert.ok(fadeLeft>0&&fadeRight>0);const mask=f.host().style.maskImage;assert.ok(mask.includes(`transparent ${cutLeft}px,transparent ${cutRight}px`),mask);assert.ok(mask.includes(`#000 ${cutLeft-fadeLeft}px`)&&mask.includes(`#000 ${cutRight+fadeRight}px`),mask);assert.equal(f.host().style.maskComposite||'', '','no intersect support in this fixture, so no extra layer that could union over the band');}finally{f.engine.dispose();}});

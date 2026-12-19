@@ -5,7 +5,7 @@ const ids=['tokyo','starship','train'];
 test('three Living environments remain distinct from static theme IDs and downloads',()=>{
  assert.deepEqual(livingCollection.map(x=>x.id),ids);
  const themes=JSON.parse(fs.readFileSync('src/themes.json'));
- assert.equal(themes.length,15);for(const id of ids){assert.ok(!themes.some(t=>t.id===id));assert.ok(!fs.existsSync(`dist/downloads/appearances/${id}.json`));}
+ assert.equal(themes.length,19);for(const id of ids){assert.ok(!themes.some(t=>t.id===id));assert.ok(!fs.existsSync(`dist/downloads/appearances/${id}.json`));}
 });
 test('homepage leads with Living Worlds while preserving the static theme preview',()=>{
  const h=get('/');assert.ok(h.indexOf('LIVING WORLDS FOR CHATGPT')<h.indexOf('THE STATIC WARDROBE'));
@@ -14,7 +14,7 @@ test('homepage leads with Living Worlds while preserving the static theme previe
 });
 test('catalog, Plus, features and pricing all name the delivered environments',()=>{
  for(const path of ['/themes/','/premium/','/features/','/pricing/','/living-worlds/'])for(const w of livingCollection)assert.ok(get(path).includes(w.name),path+':'+w.id);
- const catalog=get('/themes/');assert.equal((catalog.match(/class="world-card"/g)||[]).length,15);assert.match(catalog,/Static themes/);
+ const catalog=get('/themes/');assert.equal((catalog.match(/class="world-card"/g)||[]).length,19);assert.match(catalog,/Static themes/);
 });
 test('every illustrated card has a working anchor and every SVG ID is unique per page',()=>{
  const target=get('/living-worlds/');for(const id of ids)assert.ok(target.includes(`id="${id}"`));
@@ -24,10 +24,10 @@ test('every illustrated card has a working anchor and every SVG ID is unique per
  }
  assert.throws(()=>livingArt('not-a-world','valid'));assert.throws(()=>livingArt('tokyo','unsafe"'));
 });
-test('annual price is consistent and no public page still calls the price proposed',()=>{
- const config=JSON.parse(fs.readFileSync('site.config.json'));assert.equal(config.plusAnnualUsd,29);
+test('monthly price is consistent and no public page still calls the price proposed',()=>{
+ const config=JSON.parse(fs.readFileSync('site.config.json'));assert.equal(config.plusMonthlyUsd,3.99);
  for(const route of JSON.parse(fs.readFileSync('dist/build-manifest.json')).routes)assert.doesNotMatch(get(route),/proposed/i,route);
- for(const route of ['/','/pricing/']){const h=get(route);assert.match(h,/\$29 <span>\/ year<\/span>/);assert.match(h,/Checkout is not enabled yet/);assert.match(h,/No payment is being collected/);}
+ for(const route of ['/','/pricing/']){const h=get(route);assert.match(h,/\$3\.99 <span>\/ month<\/span>/);assert.match(h,/Checkout is not enabled yet/);assert.match(h,/No payment is being collected/);}
 });
 test('beta setup and future concepts are unambiguous; no false Living appearance download',()=>{
  const h=get('/living-worlds/');assert.match(h,/Still, Subtle or Playful/);assert.match(h,/Check display/);assert.doesNotMatch(h,/Enable private tester preview/);assert.match(h,/not included today/i);

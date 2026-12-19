@@ -14,3 +14,27 @@ test('cold service worker recreates missing alarm from saved session and does no
 test('page scripts cannot inspect aggregate progress or reset it; upgrade page also denied',async()=>{const w=worker();for(const url of ['https://chatgpt.com/c/test','chrome-extension://test/upgrade.html'])for(const kind of ['living-state','living-reset-progress'])assert.equal((await w.send(kind,null,url)).ok,false);});
 test('cancelling and clearing progress removes alarm and never changes saved private tools',async()=>{const w=worker();await w.send('mutate',{type:'timer',value:1300000});await w.send('mutate',{type:'timer',value:0});w.setTime(1400000);await w.fire();assert.equal((await w.send('living-state')).progress.completed,0);await w.send('living-reset-progress');assert.equal(w.alarms.size,0);assert.equal(w.store.mooddock.notes,'private note');assert.equal(w.store.mooddock.timerUntil,0);});
 test('invalid timer durations fail without creating a session or changing timer state',async()=>{const w=worker();assert.equal((await w.send('mutate',{type:'timer',value:1000500})).ok,false);assert.equal(w.store.mooddock.timerUntil,0);assert.equal(w.alarms.size,0);});
+test('Premium workspace launches saved appearance and timer together without restarting an active session',async()=>{
+ const w=worker();
+ await w.send('mutate',{type:'settings',value:{width:760,theme:'arcade'}});
+ assert.equal((await w.send('mutate',{type:'preset-add',name:'Write',id:'w',minutes:25})).ok,true);
+ await w.send('mutate',{type:'settings',value:{width:900,theme:'mooncat'}});
+ const start={type:'session-start',id:'w',minutes:90};
+ assert.equal((await w.send('mutate',start)).ok,true);
+ assert.equal(w.store.mooddock.timerUntil,2500000);
+ assert.equal(w.store.mooddock.prefs.width,760);
+ assert.equal(w.store.mooddock.prefs.theme,'arcade');
+ assert.equal(w.alarms.size,1);
+ w.setTime(1001000);
+ assert.equal((await w.send('mutate',start)).ok,false);
+ assert.equal(w.store.mooddock.timerUntil,2500000);
+});
+test('Free keeps basic presets and timer but cannot launch imported timed profiles',async()=>{
+ const w=worker({mooddock:C.state({presets:[{name:'Write',id:'w',minutes:45,prefs:{theme:'arcade'}}]})});
+ assert.equal((await w.send('mutate',{type:'session-start',id:'w'})).ok,false);
+ assert.equal((await w.send('mutate',{type:'preset-add',id:'a',name:'A',minutes:25})).ok,false);
+ assert.equal(w.alarms.size,0);
+ assert.equal(w.store.mooddock.prefs.theme,'mooncat');
+ assert.equal((await w.send('mutate',{type:'preset-add',id:'b',name:'B'})).ok,true);
+ assert.equal((await w.send('mutate',{type:'timer',value:1300000})).ok,true);
+});

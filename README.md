@@ -1,19 +1,20 @@
 # ChatDrobe
 
-ChatDrobe's desktop Chrome extension, companion website and test billing/account server are versioned together. The private review build is **0.9.1**; `release.json` is the version authority. This repository does not represent a live-payment or Chrome Web Store release.
+ChatDrobe's desktop Chrome extension, companion website and test billing/account server are versioned together. The private review build is **0.9.2**; `release.json` is the version authority. This repository does not represent a live-payment or Chrome Web Store release.
 
 - `browser-extension/extension/` — the Manifest V3 runtime loaded by Chrome.
 - `browser-extension/tests/` — state, worker, renderer and offline browser fixtures.
 - `src/` — website pages and scripts; scene previews use the extension's local modules.
 - `server/`, `api/` — account linking, short-lived signed access and test billing.
 - `docs/PREMIUM-REPAIR-ACCEPTANCE.md` — audit repairs and remaining release checks.
+- `docs/ACTIVATION-READINESS.md` — current sign-in, connection and package evidence and remaining live blockers.
 - `docs/CREATIVE-STATUS.md` — actual artwork integrations, older PR status and prioritized remaining work.
 
 ## Product behavior
 
 Worlds is the primary extension gallery: select a theme, Living World or natural cat with a Still, Subtle or Playful motion choice. Selection clears conflicting effects. Reading controls and local workspace tools remain available separately. Page status distinguishes saved preferences, displayed content, paused motion and blocked placement. A website demonstration is explicitly a simulation.
 
-There are 15 static themes (11 Free and four Plus), three Plus Living Worlds and a Plus natural companion. Account approval on the website is not proof that the current extension installation has received valid access. The extension verifies signed entitlements; live payments remain disabled.
+There are 19 static themes (14 Free and five Premium), three Premium Living Worlds and a Premium natural companion. Premium workspaces can also save a focus duration and launch the scene, layout and timer together. Account approval on the website is not proof that the current extension installation has received valid access. The extension verifies signed entitlements; live payments remain disabled.
 
 ## Development
 

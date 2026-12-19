@@ -34,6 +34,12 @@ try:
             expect(preview).to_have_attribute('data-motion','false')
             expect(preview).to_have_attribute('data-ready','true')
             expect(room).to_have_attribute('data-world','tokyo')
+            for sample,world,light in [('Code','starship','night'),('Read','train','day'),('Write','tokyo','dusk')]:
+                page.locator('.session-samples button').filter(has_text=sample).click()
+                expect(room).to_have_attribute('data-world',world)
+                expect(preview).to_have_attribute('data-day',light)
+                expect(preview).to_have_attribute('data-motion','false')
+            page.locator('[data-env-reset]').click()
             assert not any('/lottie-light-' in r for r in requests), 'Initial Still preview must not load the animation player'
             page.get_by_role('button',name='Starship Journey',exact=True).click()
             expect(preview).to_have_attribute('data-ready','true')
@@ -103,6 +109,7 @@ try:
                     for stage,progress in enumerate(points):
                         page.get_by_label('Journey progress').fill(progress)
                         expect(room).to_have_attribute('data-stage',str(stage))
+                        expect(room.locator('[data-chapter-art]')).to_have_attribute('data-chapter-art',f'{world}-{stage}')
                         page.get_by_label('Lighting',exact=True).select_option(light)
                         expect(room).to_have_attribute('data-light',light)
                         if world=='starship':
@@ -123,10 +130,10 @@ try:
                   return [...room.querySelectorAll('*')].every(node => [...node.attributes].every(attr =>
                     [...attr.value.matchAll(/url\\(#([^)]*)\\)/g)].every(match => root.getElementById(match[1]))));
                 }'''),world
-            page.goto(BASE+'/themes/');expect(page.locator('.env-card')).to_have_count(3);expect(page.locator('.world-card')).to_have_count(15)
+            page.goto(BASE+'/themes/');expect(page.locator('.env-card')).to_have_count(3);expect(page.locator('.world-card')).to_have_count(19)
             page.locator('.env-card a[href="/living-worlds/#train"]').click();expect(page).to_have_url(BASE+'/living-worlds/#train')
             expect(page.locator('#train h2')).to_have_text('Cozy Train Journey')
-            page.goto(BASE+'/pricing/');expect(page.locator('.price-card.plus .price')).to_have_text('$29 / year')
+            page.goto(BASE+'/pricing/');expect(page.locator('.price-card.plus .price')).to_have_text('$3.99 / month')
             assert 'proposed' not in page.locator('body').inner_text().lower()
             expect(page.get_by_text('No payment is being collected in this beta.',exact=False).first).to_be_visible()
             page.set_viewport_size({'width':390,'height':844});page.goto(BASE)

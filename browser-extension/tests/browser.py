@@ -34,7 +34,7 @@ with sync_playwright() as p:
     draft=page.locator('#prompt-textarea').inner_html()
     user=page.locator('[data-message-author-role="user"]').inner_html()
     assert color(page,'.markdown strong')=='rgb(51, 42, 50)'
-    assert color(page,'.markdown :not(pre)>code','backgroundColor')=='rgb(245, 223, 231)'
+    assert color(page,'.markdown :not(pre)>code','backgroundColor')=='color(srgb 0.959216 0.913725 0.908235)'  # accent 10% into surface (page polish tint)
     assert color(page,'.user-message-bubble-color','backgroundColor')=='rgb(245, 223, 231)'
     assert color(page,'[data-message-author-role="user"]','backgroundColor')=='rgba(0, 0, 0, 0)'
     assert color(page,'form','backgroundColor')=='rgb(255, 250, 245)'
@@ -52,7 +52,7 @@ with sync_playwright() as p:
             assert color(page,'.markdown strong')==rgb(palettes[theme][mode]['text']), (theme,mode)
             assert color(page,'form','backgroundColor')!='rgba(0, 0, 0, 0)'
             assert color(page,'form','borderTopStyle')=='solid'
-    passed('All 30 light/dark variants apply coherent text and composer surfaces')
+    passed('All 38 light/dark variants apply coherent text and composer surfaces')
     page.evaluate("apply({theme:'mooncat',mode:'chatgpt'});document.documentElement.className='dark native-app'")
     expect(page.locator('html')).to_have_attribute('data-md-scheme','dark')
     page.evaluate("document.documentElement.className='light native-app'")
@@ -83,6 +83,21 @@ with sync_playwright() as p:
     assert page.locator('#prompt-textarea').inner_html()==draft
     passed('Composer is centered within chat column at 4 desktop widths; distinct border and focus ring preserve draft')
     passed('Original disclaimer remains visible, centered and unchanged with no black text glow')
+
+    for viewport in [1024,1101,1152,1200,1280,1366,1440,1536,1920]:
+        page.set_viewport_size({'width':viewport,'height':900})
+        for column in [760,850,1200,1400]:
+            bounds=page.evaluate('''width=>{
+                apply({theme:'comic',width});
+                const box=s=>document.querySelector(s).getBoundingClientRect();
+                const art=box('#chatdrobe-scene');
+                return [art.width,art.left,Math.max(box('.markdown').right,box('form').right)];
+            }''',column)
+            size,left,right=bounds
+            assert not size or left>=right+16,(viewport,column,bounds)
+            if viewport==1920 and column==850: assert size==106
+    page.set_viewport_size({'width':1440,'height':1040})
+    passed('Static corner artwork clears both conversation and composer across 36 viewport and column combinations')
 
     page.evaluate("apply({enabled:false})")
     assert page.locator('html').get_attribute('data-md-enabled') is None
@@ -179,8 +194,8 @@ with sync_playwright() as p:
     if(m.kind==='idle-preview')return {ok:true};return {ok:true,state:structuredClone(fakeState),access:{premium:fixturePremium,testSubscription:fixturePremium,testerPreview:false,paid:false}};
     }},storage:{onChanged:{addListener:fn=>handlers.push(fn)}}};""")
     script(panel,'panel-style.js');script(panel,'workspace.js')
-    expect(panel.get_by_role('button',name='Free · 11',exact=True)).to_be_visible()
-    assert panel.locator('.world').count()==19
+    expect(panel.get_by_role('button',name='Free · 14',exact=True)).to_be_visible()
+    assert panel.locator('.world').count()==23
     first_card=panel.locator('.world').first.bounding_box()
     assert first_card and first_card['y']<560, ('Gallery starts too far below its controls',first_card)
     assert panel.locator('.content').evaluate('(n)=>n.scrollWidth<=n.clientWidth'), 'Panel content overflows horizontally'
@@ -188,17 +203,29 @@ with sync_playwright() as p:
     passed('Initial 360px panel shows the first world above 560px without horizontal overflow; motion details start collapsed')
     panel.screenshot(path=str(OUT/'initial-gallery.png'))
     panel.get_by_role('button',name='Premium',exact=True).click()
-    assert panel.locator('.world').count()==8
-    panel.get_by_role('button',name='Connect for Starlit Cat').click()
+    assert panel.locator('.world').count()==9
+    # Redesign: a locked card explains Premium in the panel; only the explicit button requests an account.
+    panel.get_by_role('button',name='Starlit Cat, Premium, locked',exact=True).click()
+    expect(panel.get_by_role('region',name='Premium required')).to_contain_text('Starlit Cat is part of Premium')
+    assert panel.evaluate('openedWorld') is None
+    panel.get_by_role('button',name='Connect account to unlock',exact=True).click()
+    panel.wait_for_timeout(50)
     assert panel.evaluate('openedWorld')=='starlit'
     assert panel.evaluate('fakeState.prefs.theme')=='mooncat'
     panel.screenshot(path=str(OUT/'premium-locked.png'))
-    passed('Premium card opens an upgrade request without applying or claiming payment')
-    panel.get_by_role('button',name='About',exact=True).click()
+    passed('Premium card explains Premium, then opens an upgrade request only on request, without applying or claiming payment')
+    expect(panel.get_by_role('tab',name='Worlds',exact=True)).to_have_attribute('aria-selected','true')
+    panel.get_by_role('tab',name='Worlds',exact=True).focus();panel.keyboard.press('ArrowRight')
+    expect(panel.get_by_role('tab',name='Read',exact=True)).to_have_attribute('aria-selected','true')
+    expect(panel.get_by_role('tab',name='Read',exact=True)).to_be_focused()
+    panel.keyboard.press('ArrowLeft')
+    expect(panel.get_by_role('tab',name='Worlds',exact=True)).to_be_focused()
+    passed('Main sections are keyboard tabs with arrow-key navigation')
+    panel.get_by_role('tab',name='About',exact=True).click()
     expect(panel.get_by_role('button',name='Enable private tester preview',exact=True)).to_have_count(0)
-    panel.get_by_role('button',name='Account',exact=True).click()
+    panel.get_by_role('tab',name='Account',exact=True).click()
     panel.get_by_role('button',name='Refresh Premium access',exact=True).click()
-    panel.get_by_role('button',name='Worlds',exact=True).click()
+    panel.get_by_role('tab',name='Worlds',exact=True).click()
     panel.get_by_role('button',name='Select Starlit Cat').click()
     expect(panel.get_by_role('button',name='Select Starlit Cat')).to_have_attribute('aria-pressed','true')
     passed('Simulated verified subscription unlocks Premium themes, scenes and companion; no tester control exists')
@@ -223,13 +250,19 @@ with sync_playwright() as p:
     assert not panel.evaluate('fakeState.prefs.livingEnabled')
     assert panel.evaluate('fakeState.prefs.idleMode')=='off'
     passed('Single gallery carries chosen motion into Living Worlds and atomically clears its engine when selecting a theme')
-    panel.get_by_role('button',name='Read',exact=True).click()
+    panel.get_by_role('tab',name='Read',exact=True).click()
     panel.get_by_label('Workspace appearance',exact=True).select_option('dark')
     panel.get_by_label('Panel appearance',exact=True).select_option('dark')
     expect(panel.locator('#mooddock-root')).to_have_attribute('data-panel-mode','dark')
     assert panel.evaluate('fakeState.prefs.mode')=='dark'
     passed('Read controls save workspace mode and independent panel dark mode')
-    panel.get_by_role('button',name='Worlds',exact=True).click()
+    panel.get_by_label('Workspace name',exact=True).fill('Writing hour')
+    panel.get_by_label('Focus duration',exact=True).select_option('45')
+    panel.get_by_role('button',name='Save workspace',exact=True).click()
+    panel.get_by_role('button',name='Start 45 min',exact=True).click()
+    panel.wait_for_function('fakeState.timerUntil>Date.now()+44*60000')
+    passed('Premium user can save and start a timed workspace from Read')
+    panel.get_by_role('tab',name='Worlds',exact=True).click()
     panel.get_by_role('button',name='Advanced effects',exact=True).click()
     panel.get_by_label('Idle effect',exact=True).select_option('bites')
     expect(panel.get_by_label('Idle effect',exact=True)).to_have_value('off')
@@ -239,14 +272,14 @@ with sync_playwright() as p:
     panel.wait_for_timeout(50)
     assert panel.evaluate('fakeState.prefs.idleMode')=='bites'
     panel.screenshot(path=str(OUT/'play-panel-dark.png'),full_page=True)
-    panel.get_by_role('button',name='Worlds',exact=True).click()
+    panel.get_by_role('tab',name='Worlds',exact=True).click()
     panel.screenshot(path=str(OUT/'premium-panel-dark.png'),full_page=True)
     passed('Word Bites permission cannot be skipped in Advanced effects')
-    panel.get_by_role('button',name='Read',exact=True).click()
+    panel.get_by_role('tab',name='Read',exact=True).click()
     panel.get_by_label('Panel appearance',exact=True).select_option('light')
-    panel.get_by_role('button',name='Free · 11',exact=True) if False else None
-    panel.get_by_role('button',name='Worlds',exact=True).click()
-    panel.get_by_role('button',name='Free · 11',exact=True).click()
+    panel.get_by_role('button',name='Free · 14',exact=True) if False else None
+    panel.get_by_role('tab',name='Worlds',exact=True).click()
+    panel.get_by_role('button',name='Free · 14',exact=True).click()
     panel.screenshot(path=str(OUT/'free-panel-light.png'),full_page=True)
     assert not errors,errors
     passed('No uncaught runtime errors in page and side-panel fixtures')

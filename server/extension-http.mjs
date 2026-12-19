@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
 import {AccountError,validSecret,hash} from './accounts-policy.mjs';
-import {BillingError} from './security.mjs';
+import {BillingError,extensionAllowlist} from './security.mjs';
 import {privateHeaders} from './accounts-http.mjs';
 import {bindDeviceLease} from './device-lease.mjs';
 import {accessSigningConfiguration,adminDeviceLease} from './premium-membership.mjs';
@@ -29,12 +29,14 @@ export async function deviceEntitlement(rt,id){
  const lease=bindDeviceLease(dependencies.config,result,id,device.expires_at);
  return {...lease,linked:true,account:{email:device.email},billingEnabled:true,connectionExpiresAt,cancelAtPeriodEnd:result.cancelAtPeriodEnd};
 }
-export function createExtensionHandler(runtime,{vercelProxy=process.env.VERCEL==='1'}={}){return async(req,res)=>{
+// extensionIds: the same BILLING_EXTENSION_IDS allowlist billing CORS uses (server/http.mjs). Read per request when not injected.
+export function createExtensionHandler(runtime,{vercelProxy=process.env.VERCEL==='1',extensionIds}={}){return async(req,res)=>{
  privateHeaders(res);const requestId=randomUUID();
  try{
   const action=new URL(req.url,'https://extension.invalid').searchParams.get('action');if(!known.has(action))throw new AccountError('NOT_FOUND','Unknown extension action.',404);
   const origin=req.headers.origin;
-  if(origin&&!/^chrome-extension:\/\/[a-p]{32}$/.test(origin))throw new AccountError('ORIGIN','Use the installed ChatDrobe extension.',403);
+  const allowed=Array.isArray(extensionIds)?extensionIds:extensionAllowlist();
+  if(origin&&!allowed.some(id=>origin===`chrome-extension://${id}`))throw new AccountError('ORIGIN','Use the installed ChatDrobe extension.',403);
   if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
   if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.statusCode=204;res.end();return;}
   if(req.method!=='POST')throw new AccountError('METHOD','Use POST.',405);
@@ -48,6 +50,7 @@ export function createExtensionHandler(runtime,{vercelProxy=process.env.VERCEL==
   await rt.devices.limitRequest(ip);
   if(action==='start'){
    if(origin&&origin!=='chrome-extension://'+input.extensionId)throw new AccountError('ORIGIN','Extension origin does not match.',403);
+   if(!allowed.includes(input.extensionId))throw new AccountError('EXTENSION_ID','Unsupported extension identifier.');
    const result=await rt.devices.start(id,input.extensionId,ip);json(res,200,{...result,verificationUrl:rt.web.origin+'/account/#link='+encodeURIComponent(result.code)});return;
   }
   if(action==='disconnect'){await rt.devices.disconnect(id);json(res,200,{ok:true});return;}

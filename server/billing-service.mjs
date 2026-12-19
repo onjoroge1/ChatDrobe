@@ -4,10 +4,12 @@ import {BillingError, approvedStripeUrl, clock, lease} from './security.mjs';
 const objectId = value => typeof value === 'string' ? value : value?.id;
 const validInstall = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const terminal = ['canceled', 'incomplete_expired'];
-const worlds = new Set(['mooncat','circuit','comic','aurora','paper','midnight','forest','ocean','starlit','reactor','sentinel','arcade','rally','bridge','observatory']);
-const supportedEvents = new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired',
+const worlds = new Set(['mooncat','circuit','comic','aurora','paper','midnight','forest','ocean','starlit','reactor','sentinel','arcade','rally','bridge','observatory','graphite','sepia','oled','synthwave']);
+/** Single source of truth: the webhook handles exactly these events, and setup requires the endpoint to send all of them. */
+export const SUPPORTED_EVENTS = Object.freeze(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired',
   'customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed',
   'charge.refunded','charge.dispute.created','charge.dispute.closed']);
+const supportedEvents = new Set(SUPPORTED_EVENTS);
 const CHECKOUT_REQUEST_VERSION = 2;
 const CHECKOUT_RETRY_WINDOW = 23 * 3600;
 
@@ -24,6 +26,14 @@ function requireRetryableIntent(intent, now) {
 }
 
 /** Server authority only: the client never supplies a price, customer, subscription, or grant. */
+// One contract for admin activation and every checkout, even after preflight caching.
+export function monthlyTestPrice(price,config){
+  return price?.id===config.priceId && price.livemode===false && price.active===true &&
+    price.type==='recurring' && price.recurring?.interval==='month' && price.recurring.interval_count===1 &&
+    price.recurring.usage_type==='licensed' && price.billing_scheme==='per_unit' &&
+    price.unit_amount===config.expectedAmount && price.currency===config.expectedCurrency &&
+    price.transform_quantity==null && price.recurring.trial_period_days==null;
+}
 export function billingService({config, store, stripe, now = clock}) {
   function matches(object, id, state) {
     return object?.livemode === false && object?.metadata?.chatdrobe_install === id &&
@@ -75,9 +85,8 @@ export function billingService({config, store, stripe, now = clock}) {
     const existing = await store.read(id);
     if (existing) await refresh(id);
     const price = await stripe('/prices/' + config.priceId);
-    if (price.id !== config.priceId || price.livemode !== false || price.active !== true || price.type !== 'recurring' || price.recurring?.interval !== 'year' ||
-      price.recurring?.interval_count !== 1 || price.unit_amount !== config.expectedAmount || price.currency !== config.expectedCurrency)
-      throw new BillingError('PRICE_CONFIGURATION', 'Expected the USD 29 annual test price. Billing is not ready.', 503);
+    if (!monthlyTestPrice(price,config))
+      throw new BillingError('PRICE_CONFIGURATION', 'Expected the USD 3.99 monthly test price. Billing is not ready.', 503);
     // Commit an intent BEFORE contacting Stripe so a timeout/restart retries the identical purchase.
     const prepared = await store.mutate(id, async state => {
       if (state.hold) throw new BillingError('REVIEW_REQUIRED', 'Billing requires operator review before another checkout.', 409);

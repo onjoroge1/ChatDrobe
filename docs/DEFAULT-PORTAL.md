@@ -17,7 +17,7 @@ Save the default Customer Portal configuration in the same ChatDrobe sandbox: pa
 ## Remaining path to a full test
 
 1. Verified account login. The deployed login requires email-code delivery. Resend is deferred by request; a different verified login method would need an explicit implementation. No admin bypass or fake verification is added.
-2. Complete/check private Vercel Stripe test settings, webhook endpoint/secret and P-256 signing key, using the same sandbox as the existing annual price; keep DATABASE_URL. Never put secrets in this repository.
+2. Complete/check private Vercel Stripe test settings, webhook endpoint/secret and P-256 signing key, using the same sandbox as the existing monthly price; keep DATABASE_URL. Never put secrets in this repository.
 3. Save the default portal, redeploy if environment settings changed, verify the owner account and enable test checkout from Admin.
 4. Exercise an actual app checkout, signed webhook, account-level Test Plus, cancellation/failure/expiry and second-browser access recovery. Automated tests with simulated providers do not complete this gate.
 5. Connect the extension to verified account access. The current private extension and tester gate are unchanged by this backend simplification.

@@ -4,7 +4,7 @@
  const P=root.ChatDrobePrefs||(typeof require==='function'?require('./prefs.js'):null);
  function create(doc,now=()=>performance.now()){
   const html=doc.documentElement,win=doc.defaultView||root;
-  const attrs=['data-md-enabled','data-md-theme','data-md-scheme','data-md-focus','data-md-motion','data-md-decoration','data-md-bubbles','data-md-visible'];
+  const attrs=['data-md-enabled','data-md-theme','data-md-scheme','data-md-focus','data-md-motion','data-md-decoration','data-md-bubbles','data-md-sidebar','data-md-visible'];
   const vars=['--md-width','--md-font','--md-font-size','--md-line-height','--md-accent','--md-link','--md-button-ink'];
   const originals=new Map(vars.map(k=>[k,[html.style.getPropertyValue(k),html.style.getPropertyPriority(k)]]));
   const originalAttrs=new Map(attrs.map(k=>[k,html.getAttribute(k)]));
@@ -42,7 +42,7 @@
    if(!next.enabled){for(const[k,v]of originalAttrs)attr(k,v);for(const[k,[v,p]]of originals)prop(k,v,p);removeScene();}
    else{
     attr('data-md-enabled','true');attr('data-md-theme',next.theme);
-    for(const k of ['focus','motion','decoration','bubbles'])attr('data-md-'+k,String(next[k]));
+    for(const k of ['focus','motion','decoration','bubbles','sidebar'])attr('data-md-'+k,String(next[k]));
     attr('data-md-visible',String(!doc.hidden));
     prop('--md-width',next.width+'px');prop('--md-font',P.FONTS[next.font]);prop('--md-font-size',next.fontSize+'px');prop('--md-line-height',String(next.lineHeight));
     colorMode();updateScene();

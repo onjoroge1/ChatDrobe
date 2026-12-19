@@ -1,6 +1,6 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
 const C=require('../extension/core.js');
-test('15 original worlds, eleven free and four premium previews',()=>{assert.equal(C.THEMES.length,15);assert.equal(C.THEMES.filter(t=>t.plan==='free').length,11);assert.equal(new Set(C.THEMES.map(t=>t.id)).size,15);});
+test('19 original worlds, fourteen free and five premium previews',()=>{assert.equal(C.THEMES.length,19);assert.equal(C.THEMES.filter(t=>t.plan==='free').length,14);assert.equal(new Set(C.THEMES.map(t=>t.id)).size,19);});
 test('main and secondary text pass 4.5:1 palette contrast checks',()=>{for(const t of C.THEMES){for(const bg of [t.bg,t.surface,t.panel])assert.ok(C.contrast(t.text,bg)>=4.5,`${t.id}: text on ${bg}`);assert.ok(C.contrast(t.muted,t.bg)>=4.5,`${t.id}: muted text`);assert.ok(C.contrast(t.accent,t.bg)>=4.5,`${t.id}: links`);}});
 test('normalizes absent and malformed state',()=>{for(const v of [undefined,null,'bad',[],{prefs:null}])assert.equal(C.state(v).prefs.theme,'mooncat');});
 test('bounds numeric settings and rejects non-numeric values',()=>{const p=C.prefs({width:9000,fontSize:2,lineHeight:Infinity});assert.equal(p.width,1400);assert.equal(p.fontSize,13);assert.equal(p.lineHeight,1.65);assert.equal(C.prefs({width:'950'}).width,850);});

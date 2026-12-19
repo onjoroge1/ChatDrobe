@@ -1,10 +1,14 @@
 # Clear connection and activation — v0.6.2
 
+> Historical signing-repair milestone. The current 0.9.2 flow adds explicit pending approval, preserved sign-in intent, selected-world status and a bounded page acknowledgement. See [ACTIVATION-READINESS.md](ACTIVATION-READINESS.md) for current live evidence and remaining setup. The signing-key blocker described below is resolved at the production configuration boundary.
+
 ## Reported blocker
 The user successfully approved an installation, then saw ACCESS_SIGNING_NOT_READY and a Free label. Production logs showed repeated /api/extension 503 requests. That specific error originates while loading BILLING_SIGNING_PRIVATE_KEY, before a Premium proof is issued. The user should not be asked to reconnect or purchase to repair server configuration.
 
 ## Server changes
 A shared P-256 loader supports complete PEM, CRLF/literal-newline PEM, enclosing quotes and base64 PKCS#8 using the same existing variable. It does not generate a replacement key, infer keys from owner credentials or accept public/Stripe keys. Billing and complimentary admin use the same parser. Invalid keys remain fail-closed.
+
+`/api/extension` CORS uses the same `BILLING_EXTENSION_IDS` allowlist as `/api/billing`: only `chrome-extension://<id>` origins listed there are accepted, and `start` rejects an unlisted `extensionId`. If the variable is empty, every extension origin is rejected, so set it to the tester extension ID(s) (comma-separated, 32 letters a–p) before pairing, even while billing is off.
 
 GET /api/extension?action=health reports only configured/ready/status and public key fingerprints. It does not access the database, provider, owner session, private material or user records. The expected release key ID is 665a83c1cc892eab, already pinned in v0.6.0–v0.6.2. Validity and compatibility are separate: a valid different key is explicitly key_mismatch. Runtime bundles include the new server-only module; no private material is copied to static files.
 

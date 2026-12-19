@@ -1,9 +1,10 @@
 import {AccountError} from './accounts-policy.mjs';
 import {configuration,API_VERSION} from './security.mjs';
 import {stripeClient} from './stripe-client.mjs';
-import {billingService} from './billing-service.mjs';
+import {monthlyTestPrice,billingService,SUPPORTED_EVENTS} from './billing-service.mjs';
 import {DEFAULT_PORTAL_QUERY,defaultPortalId} from './portal-config.mjs';
-export const REQUIRED_EVENTS=Object.freeze(['checkout.session.completed','checkout.session.expired','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed','charge.refunded','charge.dispute.created','charge.dispute.closed']);
+// The webhook endpoint must deliver every event the billing service handles (including async checkout outcomes).
+export const REQUIRED_EVENTS=SUPPORTED_EVENTS;
 export function paymentReadiness(env,web){
  const checks={authentication:web.emailReady===true||web.ownerReady===true,database:!!(env.DATABASE_URL||env.BILLING_DATABASE_URL),testSecret:/^sk_test_[A-Za-z0-9]+$/.test(env.STRIPE_SECRET_KEY||''),webhookSecret:/^whsec_[A-Za-z0-9]+$/.test(env.STRIPE_WEBHOOK_SECRET||''),price:/^price_[A-Za-z0-9]+$/.test(env.STRIPE_PLUS_PRICE_ID||''),signingKey:!!env.BILLING_SIGNING_PRIVATE_KEY,webhookEndpoint:/^we_[A-Za-z0-9]+$/.test(env.STRIPE_WEBHOOK_ENDPOINT_ID||''),testMode:env.BILLING_MODE==='test',origin:env.BILLING_ORIGIN===web.origin};
  return {ready:Object.values(checks).every(Boolean),checks,portalSelection:'stripe_default',publicSignupAvailable:web.emailReady===true,mode:'test',livePayments:false};
@@ -19,7 +20,7 @@ export function accountPayments({env=process.env,web,accounts,store,providerFact
   const s=await setup();if(!s.ready)throw new AccountError('BILLING_SETUP_REQUIRED','Complete the test-payment configuration shown in Admin before enabling checkout.',503);
   const c=candidate(),stripe=providerFactory(c.stripeSecret);
   const[price,endpoint,portalId]=await Promise.all([stripe('/prices/'+c.priceId),stripe('/webhook_endpoints/'+env.STRIPE_WEBHOOK_ENDPOINT_ID),resolveDefaultPortal(stripe)]);
-  const validPrice=price.id===c.priceId&&price.active===true&&price.livemode===false&&price.type==='recurring'&&price.unit_amount===2900&&price.currency==='usd'&&price.recurring?.interval==='year'&&price.recurring?.interval_count===1;
+  const validPrice=monthlyTestPrice(price,c);
   const validHook=endpoint.id===env.STRIPE_WEBHOOK_ENDPOINT_ID&&endpoint.livemode===false&&endpoint.status==='enabled'&&endpoint.url===web.origin+'/api/billing?action=webhook'&&endpoint.api_version===API_VERSION&&Array.isArray(endpoint.enabled_events)&&REQUIRED_EVENTS.every(e=>endpoint.enabled_events.includes(e)||endpoint.enabled_events.includes('*'));
   if(!validPrice||!validHook)throw new AccountError('PROVIDER_SETUP_REQUIRED','Stripe test price or webhook does not match the required configuration.',503);
   return {config:{...c,portalConfigurationId:portalId,webAccounts:true},stripe};

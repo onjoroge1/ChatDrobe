@@ -11,7 +11,7 @@ test('a clean hosted-like build writes and verifies the explicit complete deploy
  const env={...process.env,VERCEL:'1',VERCEL_ENV:'preview',INIT_CWD:dir,SITE_INDEXABLE:'false'};delete env.SITE_URL;
  const result=spawnSync(process.execPath,['scripts/build.mjs'],{cwd:dir,env,encoding:'utf8',timeout:15000});assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/Verified deployable output at/);assert.equal(verifyBuildOutput(path.join(dir,'dist')),7);
  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'dist/build-manifest.json'))),themes=JSON.parse(fs.readFileSync(path.join(dir,'src/themes.json')));
- const staticRoutes=['/','/themes/','/install/','/how-it-works/','/help/','/privacy/','/architecture/','/changelog/','/features/','/premium/','/pricing/','/go-to-market/','/beta-use/','/living-worlds/','/signup/','/signin/','/account/','/admin/'];
+ const staticRoutes=['/','/themes/','/install/','/how-it-works/','/help/','/privacy/','/architecture/','/changelog/','/features/','/premium/','/pricing/','/beta-use/','/living-worlds/','/signup/','/signin/','/account/','/admin/'];
  const expected=[...staticRoutes,...themes.map(theme=>`/themes/${theme.id}/`)];assert.deepEqual([...manifest.routes].sort(),expected.sort());for(const route of expected){const file=path.join(dir,'dist',route==='/'?'index.html':route.slice(1)+'index.html');assert.ok(fs.statSync(file).isFile()&&fs.statSync(file).size>0,route);}assert.match(fs.readFileSync(path.join(dir,'dist/robots.txt'),'utf8'),/Disallow: \//);
 });
 test('Node major is pinned to the CI-tested runtime, not an open-ended range',()=>{assert.equal(JSON.parse(fs.readFileSync(path.join(root,'package.json'))).engines.node,'22.x');});

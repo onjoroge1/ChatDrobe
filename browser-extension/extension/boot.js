@@ -34,8 +34,15 @@
    if(!rendered)return {...base,state:'loading',reason:'Loading the selected world.'};
    return {...base,state:rendered.state,visible:rendered.visible,reason:rendered.reason,action:rendered.action||'',motionAllowed:rendered.motionAllowed,compact:!!rendered.layout?.compact};
   }
-  const applied=document.documentElement?.getAttribute('data-md-enabled')==='true';
-  return {...base,state:applied?'applied':'loading',visible:applied&&!document.hidden,reason:applied?'Theme settings reached this ChatGPT tab.':'Waiting for appearance settings to reach the page.'};
+  const applied=document.documentElement?.getAttribute('data-md-enabled')==='true',a=anchors();
+  if(applied&&a.partial)return {...base,anchors:a,state:'partial',visible:!document.hidden,reason:'The ChatGPT message box was not found.',action:'Refresh ChatGPT; if this persists, please report it.'};
+  return {...base,anchors:a,state:applied?'applied':'loading',visible:applied&&!document.hidden,reason:applied?'Theme settings reached this ChatGPT tab.':'Waiting for appearance settings to reach the page.'};
+ }
+ // On-request ID lookups of theme.css anchors, no scans. Messages are absent on new chats and the
+ // sidebar when collapsed, so only a missing composer on a loaded chat route is partial.
+ function anchors(){
+  const id=k=>!!document.getElementById?.(k),composer=id('prompt-textarea');
+  return {composer,sidebar:id('stage-slideover-sidebar'),partial:!composer&&!!document.getElementById&&document.readyState==='complete'&&/^\/(?:$|c\/|g\/)/.test(location.pathname||'')};
  }
  chrome.runtime.onMessage.addListener((m,sender,respond)=>{
   if(sender.id!==chrome.runtime.id||m?.scope!=='mooddock')return false;

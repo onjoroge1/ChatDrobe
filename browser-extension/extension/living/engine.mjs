@@ -82,7 +82,10 @@ export function createEnvironment(doc,win){
   if(!p.visible||blocked){syncQuiet();paint();return;}
   Object.assign(host.style,{left:p.left+'px',top:p.top+'px',width:p.width+'px',height:p.height+'px',borderRadius:p.view==='portal'?'18px':'0',boxShadow:p.view==='portal'&&!prefs?.livingCompanionOnly?'0 10px 35px #16273822':'none'});
   if(scene.setHabitat){const rightGap=p.view==='full'?p.width-p.cutRight:p.width;const leftGap=p.view==='full'?p.cutLeft:0;const useRight=rightGap>=leftGap;const space=useRight?rightGap:leftGap;scene.setHabitat({view:p.view,width:Math.max(0,space-16),left:useRight?p.width-space+8:8});}
-  host.style.maskImage=p.view==='full'?`linear-gradient(to right,#000 0px,#000 ${p.cutLeft}px,transparent ${p.cutLeft}px,transparent ${p.cutRight}px,#000 ${p.cutRight}px,#000 100%)`:'none';
+  const band=p.view==='full'?`linear-gradient(to right,#000 0px,#000 ${p.cutLeft-(p.fadeLeft||0)}px,transparent ${p.cutLeft}px,transparent ${p.cutRight}px,#000 ${p.cutRight+(p.fadeRight||0)}px,#000 100%)`:'none';
+  // Soft top/bottom edges only where layers intersect: a union would reveal the reading band.
+  const soft=band!=='none'&&win.CSS?.supports?.('mask-composite','intersect');
+  host.style.maskImage=soft?`${band},linear-gradient(to bottom,transparent 0px,#000 40px,#000 calc(100% - 28px),transparent 100%)`:band;host.style.maskComposite=soft?'intersect':'';
   syncQuiet();paint();
  }
  function scheduleGeometry(){

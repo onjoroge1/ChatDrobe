@@ -77,8 +77,8 @@ for(const preview of document.querySelectorAll('[data-living-preview]')){
   const pause=snap.playing&&!canRun()?' · Tour waiting for this preview to be visible':'';
   text($('[data-env-status]'),`${names[world]} · ${day==='night'?'Night':day==='dusk'?'Golden hour':'Day'} · ${moving?'Motion on':'Motion off'}${renderer?' · '+chapter:''}${pause}`);
  }
- for(const button of buttons)listen(button,'click',()=>use(()=>{
-  const id=button.dataset.envSelect;if(!Object.hasOwn(names,id))return;world=id;requested=false;time.value='day';moment.value='rest';weatherChoices();tour.reset(definition().stages.length);
+ for(const button of [...buttons,...preview.parentElement.querySelectorAll('[data-sample]')])listen(button,'click',()=>use(()=>{
+  const id=button.dataset.envSelect||button.dataset.sample;if(!Object.hasOwn(names,id))return;world=id;requested=false;time.value=button.dataset.light||'day';moment.value='rest';weatherChoices();tour.reset(definition().stages.length);
  }));
  listen(play,'click',()=>use(()=>{
   if(reduced.matches)return;

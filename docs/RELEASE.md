@@ -27,7 +27,7 @@ Import this repository with framework Other, root `.`, build `npm run build`, ou
 
 ## Extension distribution gate
 
-The website does not contain or rebuild extension source. Keep using the separately supplied 0.2.0 test package. Appearance JSON downloads are functional now and are not installers.
+The website does not publish or rebuild the extension package; it only reuses the shared Living scene vocabulary from `browser-extension/extension/living/`. The current test package version is `extension.version` in `release.json` (the website, install page and changelog read the same value), and it is shared directly with testers. `npm run package:extension` builds a deterministic review ZIP from `browser-extension/extension` and refuses to run if `manifest.json` and `release.json` disagree. Appearance JSON downloads are functional now and are not installers.
 
 Only after owner approval and real-browser extension testing:
 - Attach the approved extension ZIP to a real release under this repository.

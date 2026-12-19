@@ -3,7 +3,7 @@
  */
 (function(root){
  'use strict';
- const premiumIds=Object.freeze(['starlit','reactor','sentinel','arcade']);
+ const premiumIds=Object.freeze(['starlit','reactor','sentinel','arcade','synthwave']);
  function access(raw={},config=root.ChatDrobeCommerceConfig||{}){
   const preview=config.channel==='private-beta'&&config.allowTesterPreview===true&&raw.testerPreview===true;
   return {premium:preview,testerPreview:preview,paid:false,checkoutReady:false};

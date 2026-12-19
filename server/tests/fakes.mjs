@@ -27,7 +27,7 @@ export function memoryStore() {
 }
 export function fakeStripe() {
   let sequence=0; const data=new Map(), idem=new Map(), calls=[];
-  data.set('/prices/price_fixture',{id:'price_fixture',livemode:false,active:true,type:'recurring',unit_amount:2900,currency:'usd',recurring:{interval:'year',interval_count:1}});
+  data.set('/prices/price_fixture',{id:'price_fixture',livemode:false,active:true,type:'recurring',unit_amount:399,currency:'usd',billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}});
   const stripe=async (path, options={})=>{
     calls.push({path,options:structuredClone(options)});
     if(options.method==='POST') {
@@ -49,8 +49,8 @@ export function fakeStripe() {
   function pay(sessionId, now) {
     const session=data.get('/checkout/sessions/'+sessionId);
     const charge={id:'ch_'+(++sequence),livemode:false,paid:true,status:'succeeded',refunded:false,disputed:false,customer:session.customer};
-    const invoice={id:'in_'+(++sequence),livemode:false,status:'paid',paid:true,amount_paid:2900,customer:session.customer,charge};
-    const sub={id:'sub_'+(++sequence),livemode:false,metadata:structuredClone(session.metadata),customer:session.customer,status:'active',current_period_end:now+365*86400,
+    const invoice={id:'in_'+(++sequence),livemode:false,status:'paid',paid:true,amount_paid:399,customer:session.customer,charge};
+    const sub={id:'sub_'+(++sequence),livemode:false,metadata:structuredClone(session.metadata),customer:session.customer,status:'active',current_period_end:now+30*86400,
       cancel_at_period_end:false,pause_collection:null,items:{data:[{quantity:1,price:{id:'price_fixture',livemode:false}}],has_more:false},latest_invoice:invoice};
     invoice.subscription=sub.id;
     data.set('/subscriptions/'+sub.id,sub);data.set('/invoices/'+invoice.id,invoice);data.set('/charges/'+charge.id,charge);

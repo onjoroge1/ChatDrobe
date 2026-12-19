@@ -56,7 +56,7 @@ test('changed or unavailable portal blocks session creation without falling back
 test('a failed portal preflight remains retryable and does not replace the auth/price/webhook checks',async()=>{
  const t=fixture();t.list.data=[];await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PORTAL_SETUP_REQUIRED'});
  t.list.data=[t.portal];t.provider.data.get('/prices/price_fixture').unit_amount=100;await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PROVIDER_SETUP_REQUIRED'});assert.equal(t.writes.length,0);
- t.provider.data.get('/prices/price_fixture').unit_amount=2900;await t.payments.activate({id:'admin-fixture'},true);assert.equal((await t.payments.status()).enabled,true);
+ t.provider.data.get('/prices/price_fixture').unit_amount=399;await t.payments.activate({id:'admin-fixture'},true);assert.equal((await t.payments.status()).enabled,true);
 });
 test('only GET collection discovery is allowed; the app cannot create/edit portal configuration',async()=>{
  let seen;const stripe=stripeClient('sk_test_fixture',async(url,options)=>{seen={url,options};return new Response(JSON.stringify(fixture().list),{status:200});});
@@ -64,4 +64,15 @@ test('only GET collection discovery is allowed; the app cannot create/edit porta
  assert.equal(url.pathname,'/v1/billing_portal/configurations');assert.equal(url.searchParams.get('is_default'),'true');assert.equal(url.searchParams.get('active'),'true');assert.equal(url.searchParams.get('limit'),'2');assert.equal(seen.options.headers['Stripe-Version'],API_VERSION);
  for(const method of ['POST','PATCH','PUT','DELETE'])await assert.rejects(stripe('/billing_portal/configurations',{method}),{code:'PROVIDER_PATH'});
  await assert.rejects(stripe('/billing_portal/configurations/../customers'),{code:'PROVIDER_PATH'});
+});
+test('required webhook events match exactly the events the billing service handles, including async checkout outcomes',async()=>{
+ const {SUPPORTED_EVENTS}=await import('../billing-service.mjs');
+ assert.deepEqual([...REQUIRED_EVENTS].sort(),[...SUPPORTED_EVENTS].sort());
+ for(const e of ['checkout.session.async_payment_succeeded','checkout.session.async_payment_failed'])assert.ok(REQUIRED_EVENTS.includes(e),e);
+});
+test('activation rejects a webhook endpoint that omits the async checkout events',async()=>{
+ const t=fixture();
+ t.provider.data.set('/webhook_endpoints/we_fixture',{id:'we_fixture',livemode:false,status:'enabled',url:t.web.origin+'/api/billing?action=webhook',api_version:API_VERSION,enabled_events:REQUIRED_EVENTS.filter(e=>!e.startsWith('checkout.session.async_payment_'))});
+ await assert.rejects(t.payments.activate({id:'admin-fixture'},true),{code:'PROVIDER_SETUP_REQUIRED'});
+ assert.equal(t.writes.length,0);
 });
